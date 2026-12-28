@@ -58,7 +58,7 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .ce.e{background:transparent;border:2px dashed var(--mu);color:var(--mu)}
 .ce.a{background:var(--hot);color:var(--hotx);border:3px solid var(--tx);font-weight:700}
 .ce.a::after{content:"";width:2.5px;height:1.05em;background:var(--hotx);margin-left:3px;animation:bl 1.1s steps(1) infinite}
-.ce.a.f::after{display:none}.ce.a.f span{background:#1a120033;border-radius:5px;padding:3px 5px}
+.ce.a.f::after{display:none}.ce.a.f span{background:#14203A;color:#fff;border-radius:6px;padding:4px 8px}
 @keyframes bl{50%{opacity:0}}
 .fl{flex:1 0 8px;display:flex}
 .tt{position:sticky;bottom:0;z-index:3;background:var(--to);border-top:1.5px solid var(--ln)}
@@ -157,11 +157,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=n=>n.toLocaleString('en-US');
 
 /* ═════════ الحالة ═════════
- 🔹 الوظيفة: games كل الألعاب، set الإعدادات، g اللعبة الحالية، at الحقل الفعال [جولة، لاعب].
+ 🔹 الوظيفة: games كل الألعاب، set الإعدادات، g اللعبة الحالية، at الحقل الفعال [جولة، لاعب]، rest اكتملت الجولة ولا حقل فعال.
  🔹 الاستخدام: عدّل g ثم استدعِ save() ثم render().
  🔹 يستخدمه: التطبيق كله. */
 let S={games:{},set:{theme:'navy',auto:false,font:0,size:23,quick:false,cur:'',up:0}};
-let g, at=[0,0], fresh=true, neg=false, touched=false, undo=[], view='', fixing=false;
+let g, at=[0,0], fresh=true, neg=false, touched=false, undo=[], view='', fixing=false, rest=false;
 /* 🔹 نهاية الحالة */
 
 /* الجهاز
@@ -173,6 +173,18 @@ const isAndroid=/Android/.test(navigator.userAgent);
 const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let offline=false, prompter=null;
 /* 🔹 نهاية الجهاز */
+
+/* fitScreen
+ 🔹 الوظيفة: ملء الشاشة كاملة في التطبيق المثبّت على الآيفون، لأن iOS يترك شريطاً فارغاً في الأسفل.
+ 🔹 الاستخدام: fitScreen() عند التشغيل وتغير القياس؛ لا تعمل في المتصفح أو الأجهزة الأخرى.
+ 🔹 يستخدمه: التشغيل. */
+function fitScreen(){
+  const gap=screen.height-innerHeight;
+  if(!isIOS||!installed||innerWidth!==screen.width||gap<=0||gap>70)return;
+  const h=screen.height+'px';document.documentElement.style.height=document.body.style.height=h;
+  $('app').style.bottom='auto';$('app').style.height=h;
+}
+/* 🔹 نهاية fitScreen */
 
 /* newGame
  🔹 الوظيفة: إنشاء لعبة فارغة وجعلها الحالية.
@@ -257,9 +269,9 @@ function render(){
   const fit=(t,m)=>Math.min(m,Math.floor((w-56)/(Math.max(t.length,1)*.62)));
   const col=(f,dot='')=>g.p.map((_,i)=>`<div class="co ${i===mid-1?'cb':i===mid?'ca':''}">${i===mid?dot:''}${f(i)}</div>`).join('');
   const foc=document.activeElement?.classList?.contains('ce');
-  tb.innerHTML=`<div class="in"><div class="rw hd">${col(i=>`<button class="nm ${g.done?(won(i)?'champ':''):i===at[1]?'on':''}" data-a="names" dir="auto" style="font-size:${w<125?13:16}px">${esc(g.p[i])}</button>`)}</div>`+
-  g.r.map((r,j)=>`<div class="rw ${j===at[0]&&!g.done?'on':''}">${col(i=>{
-    const a=!g.done&&j===at[0]&&i===at[1],v=r[i],t=v==null?(a?(neg?'-':''):'–'):String(v);
+  tb.innerHTML=`<div class="in"><div class="rw hd">${col(i=>`<button class="nm ${g.done?(won(i)?'champ':''):i===at[1]&&!rest?'on':''}" data-a="names" dir="auto" style="font-size:${w<125?13:16}px">${esc(g.p[i])}</button>`)}</div>`+
+  g.r.map((r,j)=>`<div class="rw ${j===at[0]&&!g.done&&!rest?'on':''}">${col(i=>{
+    const a=!g.done&&!rest&&j===at[0]&&i===at[1],v=r[i],t=v==null?(a?(neg?'-':''):'–'):String(v);
     return `<button class="ce ${a?'a'+(fresh&&v!=null?' f':''):v==null?'e':''}" data-a="cell" data-v="${j},${i}" style="font-size:${fit(t,S.set.size)}px" aria-label="${esc(g.p[i])}، الجولة ${j+1}: ${v??'فارغ'}"><span>${t}</span></button>`},`<button class="no" data-a="round" data-v="${j}" aria-label="خيارات الجولة ${j+1}"><b>${j+1}</b></button>`)}</div>`).join('')+
   `<div class="fl rw">${col(()=>'')}</div><div class="rw tt">${col(i=>{
     const s=total(g,i),win=on&&s===best,t=fmt(s);
@@ -267,8 +279,8 @@ function render(){
   drawPad();
   $('rd').textContent=g.m>0&&!g.done?(g.r.length>g.m?'جولة فاصلة':`الجولة ${g.r.length} من ${g.m}`):'';
   $('hs').innerHTML=g.done?`<button class="shr" data-a="share">${I.share}مشاركة النتيجة</button>`:`<button class="shr ng" data-a="new">${I.plus}لعبة جديدة</button>`;
-  const c=tb.querySelector('.ce.a'); if(!c)return;
-  if(foc)c.focus({preventScroll:true});
+  const c=tb.querySelector('.ce.a')||(rest?[...tb.querySelectorAll('.ce')].pop():null); if(!c)return;
+  if(foc&&!rest)c.focus({preventScroll:true});
   const b=c.getBoundingClientRect(),q=tb.getBoundingClientRect(),h=tb.querySelector('.hd').offsetHeight,f=tb.querySelector('.tt').offsetHeight;
   if(b.top<q.top+h)tb.scrollTop-=q.top+h-b.top+4; else if(b.bottom>q.bottom-f)tb.scrollTop+=b.bottom-q.bottom+f+4;
   if(b.left<q.left)tb.scrollLeft-=q.left-b.left+10; else if(b.right>q.right)tb.scrollLeft+=b.right-q.right+10;
@@ -288,14 +300,12 @@ function drawPad(){
 /* 🔹 نهاية drawPad */
 
 /* nextLabel
- 🔹 الوظيفة: نص الزر البرتقالي: اسم اللاعب التالي، أو جولة جديدة، أو إعلان الفائز.
+ 🔹 الوظيفة: نص الزر البرتقالي: سجّل لصاحب الحقل الفعال، ثم جولة جديدة أو إعلان الفائز.
  🔹 الاستخدام: nextLabel() ← نص
  🔹 يستخدمه: drawPad. */
 function nextLabel(){
-  const [j,i]=at;
-  if(i<g.p.length-1)return 'التالي: '+esc(g.p[i+1]);
-  if(j<g.r.length-1)return 'الجولة '+(j+2);
-  return capped()||reached()&&!g.r[j].includes(null)?'إعلان الفائز':'جولة جديدة';
+  if(!rest)return `سجّل لـ <bdi>${esc(g.p[at[1]])}</bdi>`;
+  return reached()||capped()?'إعلان الفائز':'جولة جديدة';
 }
 /* 🔹 نهاية nextLabel */
 
@@ -326,8 +336,8 @@ function keys(q){
  🔹 الوظيفة: نقل الحقل الفعال؛ resume ينتقل إلى أول حقل فارغ.
  🔹 الاستخدام: go(رقم الجولة، رقم اللاعب) بدءاً من الصفر.
  🔹 يستخدمه: لمس الحقول والتالي والسابق وفتح لعبة. */
-function go(j,i){if(j!==g.r.length-1)fixing=false;at=[j,i];fresh=true;neg=false;touched=false}
-function resume(){if(g.done)return go(g.r.length-1,0);const j=g.r.length-1,i=g.r[j].indexOf(null);go(j,i<0?0:i)}
+function go(j,i){rest=false;if(j!==g.r.length-1)fixing=false;at=[j,i];fresh=true;neg=false;touched=false}
+function resume(){if(g.done)return go(g.r.length-1,0);const j=g.r.length-1,i=g.r[j].indexOf(null);if(i<0){go(j,g.p.length-1);rest=true}else go(j,i)}
 /* 🔹 نهاية go / resume */
 
 /* mark
@@ -349,29 +359,44 @@ function put(v){
 /* 🔹 نهاية put */
 
 /* move
- 🔹 الوظيفة: الانتقال للحقل التالي أو السابق، وبعد آخر لاعب يفتح جولة جديدة أو يعلن الفائز.
- 🔹 الاستخدام: move(1) للتالي، move(-1) للسابق.
- 🔹 يستخدمه: زرا التالي والسابق ولوحة المفاتيح. */
+ 🔹 الوظيفة: زر التسجيل والسابق. بعد التسجيل ينتقل للاعب التالي، وبعد آخر لاعب تكتمل الجولة.
+ 🔹 الاستخدام: move(1) لزر التسجيل، move(-1) للسابق.
+ 🔹 يستخدمه: الزر البرتقالي وزر السابق ولوحة المفاتيح. */
 function move(d){
   if(g.done)return;
-  let [j,i]=at; i+=d;
-  if(i<0){if(!j)return;j--;i=g.p.length-1}
-  if(i>=g.p.length){
-    if(j===g.r.length-1){
-      const row=g.r[j],hole=row.indexOf(null);
-      if(row.every(v=>v==null)){go(j,0);return render()}
-      if(reached()||capped()){
-        if(hole>=0){go(j,hole);return render()}
-        if(rank(g).filter(o=>o.pos===1).length===1)return finish();
-        return ask('تعادل!','تساوى أصحاب المركز الأول.',[['جولة فاصلة',addRound],['إنهاء اللعبة بالتعادل',finish]]);
-      }
-      return addRound();
-    }
-    j++;i=0;
+  let [j,i]=at;const n=g.p.length,last=g.r.length-1,row=g.r[last];
+  if(d<0){
+    if(!rest&&--i<0){if(!j)return;j--;i=n-1}
+    go(j,i);return render();
   }
-  go(j,i);render();
+  if(rest){
+    if(reached()||capped()){
+      const hole=row.indexOf(null);
+      if(hole>=0){go(last,hole);return render()}
+      if(rank(g).filter(o=>o.pos===1).length===1)return finish();
+      return ask('تعادل!','تساوى أصحاب المركز الأول.',[['جولة فاصلة',addRound],['إنهاء اللعبة بالتعادل',finish]]);
+    }
+    return addRound();
+  }
+  if(j<last)resume();
+  else if(fixing&&i<n-1)go(j,i+1);
+  else{
+    const skipped=row[i]===null;let k=row.indexOf(null,i+1);
+    if(k<0&&!skipped)k=row.indexOf(null);
+    if(k>=0)go(j,k);
+    else if(row.every(v=>v===null))go(j,0);
+    else rest=true;
+  }
+  render();
 }
 /* 🔹 نهاية move */
+
+/* wake
+ 🔹 الوظيفة: عند كتابة رقم بعد اكتمال الجولة تُفتح جولة جديدة تلقائياً.
+ 🔹 الاستخدام: wake() ← false إذا انتهت اللعبة ولا تجوز الكتابة.
+ 🔹 يستخدمه: أزرار الأرقام والإضافة السريعة. */
+function wake(){if(!rest)return true;if(reached()||capped())return false;addRound();return true}
+/* 🔹 نهاية wake */
 
 /* addRound
  🔹 الوظيفة: فتح جولة جديدة فارغة والانتقال إليها.
@@ -491,7 +516,7 @@ const PAGES={
   `<div class="li ${g.done?'off':''}"><span>الفائز صاحب</span>${seg('low',[[0,'الأعلى'],[1,'الأقل']],+g.low)}</div>`+
   `<div class="li"><span>لوحة الإدخال</span>${seg('pad',[[0,'أرقام'],[1,'إضافة سريعة']],+S.set.quick)}</div>`+
   row('look','المظهر',S.set.auto?'تلقائي':THEMES[S.set.theme]?.[0])+row('result','الترتيب الحالي')+row('past','الألعاب السابقة',past().length)+(installed?'':row('install','تثبيت التطبيق'))+
-  `<div class="cr">ألعابك محفوظة على هذا الجهاز${offline?'<br>جاهز للعمل دون إنترنت ✓':''}<br>الإصدار 7</div>`+credit()],
+  `<div class="cr">ألعابك محفوظة على هذا الجهاز${offline?'<br>جاهز للعمل دون إنترنت ✓':''}<br>الإصدار 8</div>`+credit()],
  look:()=>['المظهر',`<div class="th">${Object.entries(THEMES).map(([k,v])=>`<button class="tc" data-a="theme" data-v="${k}" aria-pressed="${!S.set.auto&&S.set.theme===k}" style="background:${v[1]};color:${v[4]}">${v[0]}<p>${[0,1,0].map(a=>`<i style="background:${a?'#FF9F1C':v[6]};border-color:${a?v[4]:v[3]}"></i>`).join('')}</p></button>`).join('')}</div>`+
   `<div class="li"><span>تلقائي حسب وضع الآيفون</span>${seg('auto',[[1,'نعم'],[0,'لا']],+S.set.auto)}</div>`+
   `<div class="li" style="flex-wrap:wrap"><span>الخط</span>${seg('font',FONTS.map((f,i)=>[i,`<span style="font-family:'${f[0]}',${f[0]==='system-ui'?'system-ui':'sans-serif'}">${f[1]}</span>`]),S.set.font)}</div>`+
@@ -531,10 +556,10 @@ function close(){view='';$('pg').hidden=true;
  🔹 يستخدمه: مستمع النقر العام. */
 const cur=()=>g.r[at[0]][at[1]];
 const A={
- dig(v){const c=cur();if(fresh||c==null)put((neg?-1:1)*+v||0);else{const s=String(Math.abs(c))+v;put((c<0||neg?-1:1)*+s)}if(cur())neg=false},
- add(v){neg=false;put((cur()||0)+ +v)},
- del(){const c=cur();neg=false;if(c==null)return render();const s=String(Math.abs(c)).slice(0,-1);put(S.set.quick||!s?null:(c<0?-1:1)*+s)},
- neg(){const c=cur();if(c)put(-c);else{neg=!neg;render()}},
+ dig(v){if(g.done||!wake())return;const c=cur();if(fresh||c==null)put((neg?-1:1)*+v||0);else{const s=String(Math.abs(c))+v;put((c<0||neg?-1:1)*+s)}if(cur())neg=false},
+ add(v){if(g.done||!wake())return;neg=false;put((cur()||0)+ +v)},
+ del(){if(rest)return;const c=cur();neg=false;if(c==null)return render();if(fresh)return put(null);const s=String(Math.abs(c)).slice(0,-1);put(S.set.quick||!s?null:(c<0?-1:1)*+s)},
+ neg(){if(rest)return;const c=cur();if(c)put(-c);else{neg=!neg;render()}},
  next(){move(1)},prev(){move(-1)},
  undo(){const u=g.done?0:undo.pop();if(!u)return;const d=JSON.parse(u);g.p=d.p;g.r=d.r;go(...d.at);save();render()},
  cell(v){if(g.done)return;go(...v.split(',').map(Number));render()},
@@ -576,6 +601,15 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='tg'){g.t=+digits(t);save()}
   else if(t.id==='mr'){const v=+digits(t),d=roundsDone(),bad=v>0&&v<d;$('mn').textContent=bad?'سُجلت '+d+' جولات، فلا يقل عنها':'';if(!bad){g.m=v;save()}}
   else if(t.dataset.n){const i=+t.dataset.n;g.p[i]=t.value.trim()||'لاعب '+(i+1);save()}});
+/* تحديد المحتوى
+ 🔹 الوظيفة: عند لمس أي حقل كتابة يُحدَّد محتواه كاملاً ليُمسح أو يُستبدل.
+ 🔹 الاستخدام: تلقائي لكل حقول input؛ اللمسة الثانية تضع المؤشر داخل النص.
+ 🔹 يستخدمه: أسماء اللاعبين ونقاط الفوز وعدد الجولات. */
+let entered=null;
+const pick=t=>{try{t.setSelectionRange(0,t.value.length)}catch{}};
+document.addEventListener('focusin',e=>{if(e.target.tagName==='INPUT'){entered=e.target;setTimeout(()=>pick(e.target),0)}});
+document.addEventListener('click',e=>{if(e.target.tagName==='INPUT'&&entered===e.target){entered=null;pick(e.target);setTimeout(()=>pick(e.target),60)}});
+/* 🔹 نهاية تحديد المحتوى */
 document.addEventListener('keydown',e=>{
   if(!$('dl').hidden){if(e.key==='Escape')closeAsk();return}
   if(view){if(e.key==='Escape')A.back();else if(e.key==='Enter'&&e.target.dataset.n)(($('n'+(+e.target.dataset.n+1)))||e.target).focus();return}
@@ -590,6 +624,7 @@ new MutationObserver(applyTheme).observe(document.documentElement,{attributes:tr
 load();
 g=S.games[S.set.cur];
 if(!g||g.del)newGame(names(2));else resume();
+fitScreen();addEventListener('resize',fitScreen);
 applyTheme();render();
 let lastW=0;const ro=new ResizeObserver(()=>{const w=$('tb').clientWidth+'x'+$('tb').clientHeight;if(w!==lastW){lastW=w;render()}});ro.observe($('tb'));
 /* setup
@@ -598,7 +633,7 @@ let lastW=0;const ro=new ResizeObserver(()=>{const w=$('tb').clientWidth+'x'+$('
  🔹 يستخدمه: ملف sw.js وصفحة التثبيت والقائمة. */
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
-  navigator.serviceWorker.ready.then(()=>{offline=true;if(view==='menu')open('menu')});
+  navigator.serviceWorker.ready.then(()=>{offline=true;if(view==='menu'&&document.activeElement?.tagName!=='INPUT')open('menu')});
 }
 navigator.storage?.persist?.().catch(()=>{});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompter=e;if(view==='install')open('install')});
