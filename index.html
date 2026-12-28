@@ -44,15 +44,16 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .in{min-height:100%;min-width:100%;width:max-content;display:flex;flex-direction:column}
 .rw{display:flex;flex:none}
 .co{width:var(--w);flex:none;padding:3px 10px;position:relative}
-.co+.co::before{content:"";position:absolute;top:0;bottom:0;right:-1.5px;width:3px;background:color-mix(in srgb,var(--mu) 75%,var(--bg))}
+.co+.co::before{content:"";position:absolute;top:0;bottom:0;right:-1.5px;width:3px;background:linear-gradient(to right,var(--gd) 50%,var(--gl) 50%)}
 .co.cb{padding-left:23px}.co.ca{padding-right:23px}
 .no{position:absolute;top:50%;right:-22px;width:44px;height:44px;margin-top:-22px;z-index:2;display:grid;place-items:center}
-.no b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;line-height:1;background:var(--pa);color:var(--tx);border:2.5px solid color-mix(in srgb,var(--mu) 75%,var(--bg))}
-.on .no b{background:var(--hot);color:var(--hotx);border-color:var(--tx)}
-.hd{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:3px solid color-mix(in srgb,var(--mu) 75%,var(--bg))}
-.hd .co{padding-bottom:0}.hd+.rw .co{padding-top:8px}.hd+.rw .no{top:calc(50% + 2.5px)}
-.nm{width:100%;height:44px;font-weight:600;border-radius:10px 10px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
-.nm.on{background:var(--band);box-shadow:inset 0 -4px var(--hot)}
+.no b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;line-height:1;background:var(--pa);color:var(--tx);box-shadow:inset 0 1.5px 2px var(--gd),0 0 0 1.5px var(--gd),0 1.5px 0 1.5px var(--gl)}
+.on .no b{background:var(--hot);color:var(--hotx)}
+.hd{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1.5px solid var(--gd);box-shadow:0 1.5px 0 var(--gl)}
+/* الخطوط المحفورة: حافة داكنة --gd بجانبها حافة مضيئة --gl، بالسُمك نفسه في كل الجدول */
+.hd .co{padding-block:3px 8px}.hd+.rw .co{padding-top:8px}.hd+.rw .no{top:calc(50% + 2.5px)}
+.nm{width:100%;height:44px;font-weight:700;border-radius:13px;background:var(--nw);box-shadow:inset 0 2px 3px var(--gd),0 0 0 1px var(--gd),0 1.5px 0 1px var(--gl);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px}
+.nm.on{background:var(--band);box-shadow:inset 0 2px 3px var(--gd),inset 0 -3px 0 var(--hot),0 0 0 1px var(--gd),0 1.5px 0 1px var(--gl)}
 .rw.on{background:var(--band)}
 .ce{width:100%;height:max(46px,calc(var(--fs)*1.75));border-radius:99px;background:var(--ke);font-size:var(--fs);font-weight:600;direction:ltr;display:flex;align-items:center;justify-content:center;border:1px solid var(--ln);line-height:1}
 .ce.e{background:transparent;border:2px dashed var(--mu);color:var(--mu)}
@@ -61,10 +62,10 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .ce.a.f::after{display:none}.ce.a.f span{background:#14203A;color:#fff;border-radius:6px;padding:4px 8px}
 @keyframes bl{50%{opacity:0}}
 .fl{flex:1 0 8px;display:flex}
-.tt{position:sticky;bottom:0;z-index:3;background:var(--to);border-top:1.5px solid var(--ln)}
+.tt{position:sticky;bottom:0;z-index:3;background:var(--to);border-top:1.5px solid var(--gd);box-shadow:inset 0 1.5px 0 var(--gl)}
 .tt .co{padding-block:8px 9px;text-align:center}
 /* بطاقات المجموع: إطار أخضر للمتصدر، أحمر للمتأخر، رمادي عند التعادل أو قبل اللعب */
-.sc{background:var(--pa);border:3px solid var(--ln);border-radius:16px;padding:2px 2px 3px}.sc.w{border-color:var(--le)}.sc.l{border-color:var(--rd)}.sc .sm{color:var(--tx);height:32px;line-height:32px}.sc small{line-height:18px}
+.sc{background:var(--pa);border:1.5px solid var(--ln);border-radius:16px;padding:3.5px 2px 4.5px}.sc.w{border-color:var(--le)}.sc.l{border-color:var(--rd)}.sc .sm{color:var(--tx);height:32px;line-height:32px}.sc small{line-height:18px}
 .sm{font-size:32px;font-weight:700;line-height:1.25;direction:ltr}
 .tt small{display:block;font-size:13px;font-weight:500;color:var(--mu);white-space:nowrap}
 .w,.tt .w small{color:var(--le)}
@@ -241,6 +242,8 @@ function applyTheme(){
   const s=document.documentElement.style, h=document.documentElement.dataset.theme;
   const k=S.set.auto?((h?h==='light':mq.matches)?'light':'navy'):THEMES[S.set.theme]?S.set.theme:'navy', t=THEMES[k];
   KEYS.forEach((n,i)=>s.setProperty('--'+n,t[i+1]));
+  const [gd,gl,nw]={light:['#9AA7BC','#FFFFFF','#E2E8F2'],black:['#000000','#3C3C42','#131316'],green:['#041A0F','#2F6A4B','#082417']}[k]||['#050B16','#33486E','#0A1324'];
+  s.setProperty('--gd',gd);s.setProperty('--gl',gl);s.setProperty('--nw',nw);
   s.setProperty('--rd',k==='light'?'#D12F2F':'#FF6B6B');
   s.colorScheme=k==='light'?'light':'dark';
   s.setProperty('--sb',k==='light'?'#14203A':t[1]);
@@ -272,7 +275,7 @@ function render(){
   const fit=(t,m)=>Math.min(m,Math.floor((w-56)/(Math.max(t.length,1)*.62)));
   const col=(f,dot='')=>g.p.map((_,i)=>`<div class="co ${i===mid-1?'cb':i===mid?'ca':''}">${i===mid?dot:''}${f(i)}</div>`).join('');
   const foc=document.activeElement?.classList?.contains('ce');
-  tb.innerHTML=`<div class="in"><div class="rw hd">${col(i=>`<button class="nm ${g.done?(won(i)?'champ':''):i===at[1]&&!rest?'on':''}" data-a="names" dir="auto" style="font-size:${w<125?13:16}px">${esc(g.p[i])}</button>`)}</div>`+
+  tb.innerHTML=`<div class="in"><div class="rw hd">${col(i=>`<button class="nm ${g.done?(won(i)?'champ':''):i===at[1]&&!rest?'on':''}" data-a="names" dir="auto" style="font-size:${w<125?14:20}px">${esc(g.p[i])}</button>`)}</div>`+
   g.r.map((r,j)=>`<div class="rw ${j===at[0]&&!g.done&&!rest?'on':''}">${col(i=>{
     const a=!g.done&&!rest&&j===at[0]&&i===at[1],v=r[i],t=v==null?(a?(neg?'-':''):'–'):String(v);
     return `<button class="ce ${a?'a'+(fresh&&v!=null?' f':''):v==null?'e':''}" data-a="cell" data-v="${j},${i}" style="font-size:${fit(t,S.set.size)}px" aria-label="${esc(g.p[i])}، الجولة ${j+1}: ${v??'فارغ'}"><span>${t}</span></button>`},`<button class="no" data-a="round" data-v="${j}" aria-label="خيارات الجولة ${j+1}"><b>${j+1}</b></button>`)}</div>`).join('')+
@@ -548,7 +551,7 @@ const PAGES={
   `<div class="li ${g.done?'off':''}"><span>الفائز صاحب</span>${seg('low',[[0,'الأعلى'],[1,'الأقل']],+g.low)}</div>`+
   `<div class="li"><span>لوحة الإدخال</span>${seg('pad',[[0,'أرقام'],[1,'إضافة سريعة']],+S.set.quick)}</div>`+
   row('look','المظهر',S.set.auto?'تلقائي':THEMES[S.set.theme]?.[0])+row('result','الترتيب الحالي')+row('past','الألعاب السابقة',past().length)+(installed?'':row('install','تثبيت التطبيق'))+
-  `<div class="cr">ألعابك محفوظة على هذا الجهاز${offline?'<br>جاهز للعمل دون إنترنت ✓':''}<br>الإصدار 10</div>`+credit()],
+  `<div class="cr">ألعابك محفوظة على هذا الجهاز${offline?'<br>جاهز للعمل دون إنترنت ✓':''}<br>الإصدار 11</div>`+credit()],
  look:()=>['المظهر',`<div class="th">${Object.entries(THEMES).map(([k,v])=>`<button class="tc" data-a="theme" data-v="${k}" aria-pressed="${!S.set.auto&&S.set.theme===k}" style="background:${v[1]};color:${v[4]}">${v[0]}<p>${[0,1,0].map(a=>`<i style="background:${a?'#FF9F1C':v[6]};border-color:${a?v[4]:v[3]}"></i>`).join('')}</p></button>`).join('')}</div>`+
   `<div class="li"><span>تلقائي حسب وضع الآيفون</span>${seg('auto',[[1,'نعم'],[0,'لا']],+S.set.auto)}</div>`+
   `<div class="li" style="flex-wrap:wrap"><span>الخط</span>${seg('font',FONTS.map((f,i)=>[i,`<span style="font-family:'${f[0]}',${f[0]==='system-ui'?'system-ui':'sans-serif'}">${f[1]}</span>`]),S.set.font)}</div>`+
