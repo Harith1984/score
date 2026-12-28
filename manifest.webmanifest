@@ -1,6 +1,6 @@
 {
-  "name": "سجل النقاط",
-  "short_name": "سجل النقاط",
+  "name": "منو يفوز اليوم؟",
+  "short_name": "منو يفوز",
   "description": "تسجيل نقاط أي لعبة – Eng.Harith Albayati",
   "lang": "ar", "dir": "rtl",
   "id": "./", "start_url": "./", "scope": "./",

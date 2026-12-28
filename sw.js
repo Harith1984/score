@@ -3,7 +3,7 @@
  🔹 الاستخدام: يعمل تلقائياً. عند رفع نسخة جديدة على GitHub تصل في الفتح التالي أو الذي يليه.
  🔹 يستخدمه: index.html (دالة setup). */
 const CACHE='score-files';
-const FILES=['./','manifest.webmanifest','fonts.css','icon-180.png','icon-192.png','icon-512.png'];
+const FILES=['./','manifest.webmanifest','fonts.css','logo.svg','icon-180.png','icon-192.png','icon-512.png'];
 
 /* 🔹 التثبيت: تنزيل كل الملفات أول مرة */
 self.addEventListener('install',e=>e.waitUntil(
