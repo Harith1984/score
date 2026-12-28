@@ -38,18 +38,20 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <body>
 <div class="app" id="app">
 <style>
-/* 🔹 الوظيفة: جدول النقاط: حقول كبسولة، خط عمودي بين الفرق، رأس ومجموع ثابتان أثناء التمرير. */
+/* 🔹 الوظيفة: جدول النقاط: حقول كبسولة، خط فاصل في المنتصف عليه دائرة رقم الجولة، رأس ومجموع ثابتان أثناء التمرير. */
 #tb{flex:1;overflow:auto;overscroll-behavior:contain;position:relative}
 .in{min-height:100%;min-width:100%;width:max-content;display:flex;flex-direction:column}
-.rw{display:flex;padding:0 0 0 8px;flex:none}
-.no{width:48px;flex:none;position:sticky;right:0;z-index:1;background:var(--bg);display:grid;place-items:center;color:var(--mu);font-size:14px;font-weight:500}
-button.no{min-height:44px}
-.co{width:var(--w);flex:none;padding:3px 7px;border-inline-start:3px solid transparent}
-.co+.co{border-inline-start-color:color-mix(in srgb,var(--mu) 75%,var(--bg))}
+.rw{display:flex;flex:none}
+.co{width:var(--w);flex:none;padding:3px 10px;position:relative}
+.co+.co::before{content:"";position:absolute;top:0;bottom:0;right:-1.5px;width:3px;background:color-mix(in srgb,var(--mu) 75%,var(--bg))}
+.co.cb{padding-left:23px}.co.ca{padding-right:23px}
+.no{position:absolute;top:50%;right:-22px;width:44px;height:44px;margin-top:-22px;z-index:2;display:grid;place-items:center}
+.no b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;line-height:1;background:var(--pa);color:var(--tx);border:2.5px solid color-mix(in srgb,var(--mu) 75%,var(--bg))}
+.on .no b{background:var(--hot);color:var(--hotx);border-color:var(--tx)}
 .hd{position:sticky;top:0;z-index:3;background:var(--bg)}
 .nm{width:100%;height:44px;font-weight:600;border-radius:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
 .nm.on{background:var(--band);box-shadow:inset 0 -3px var(--hot)}
-.rw.on,.rw.on .no{background:var(--band)}
+.rw.on{background:var(--band)}
 .ce{width:100%;height:max(46px,calc(var(--fs)*1.75));border-radius:99px;background:var(--ke);font-size:var(--fs);font-weight:600;direction:ltr;display:flex;align-items:center;justify-content:center;border:1px solid var(--ln);line-height:1}
 .ce.e{background:transparent;border:2px dashed var(--mu);color:var(--mu)}
 .ce.a{background:var(--hot);color:var(--hotx);border:3px solid var(--tx);font-weight:700}
@@ -58,8 +60,7 @@ button.no{min-height:44px}
 @keyframes bl{50%{opacity:0}}
 .fl{flex:1 0 8px;display:flex}
 .tt{position:sticky;bottom:0;z-index:3;background:var(--to);border-top:1.5px solid var(--ln)}
-.tt .no{background:var(--to);font-size:13px}
-.tt .co{padding:7px 4px;text-align:center}
+.tt .co{padding-block:7px;text-align:center}
 .sm{font-size:27px;font-weight:700;line-height:1.25;direction:ltr}
 .tt small{display:block;font-size:13px;font-weight:500;color:var(--mu);white-space:nowrap}
 .w,.tt .w small{color:var(--le)}
@@ -68,9 +69,9 @@ button.no{min-height:44px}
 <header class="top"><button class="ic" data-a="menu" aria-label="القائمة"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><h1>منو يفوز اليوم؟</h1><div class="hs1" id="hs"></div></header>
 <main id="tb"></main>
 <style>
-/* 🔹 الوظيفة: لوحة الإدخال بثلث الشاشة، ولوحة نهاية اللعبة. */
+/* 🔹 الوظيفة: لوحة الإدخال بنحو ربع الشاشة، ولوحة نهاية اللعبة. */
 #pad{flex:none;direction:ltr;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--pa)}
-#pad button{height:clamp(42px,calc((33.3dvh - 37px - env(safe-area-inset-bottom))/4),56px);border-radius:12px;background:var(--ke);border:1px solid var(--ln);font-size:25px;font-weight:600;display:grid;place-items:center}
+#pad button{height:clamp(36px,calc((26.5dvh - 37px - env(safe-area-inset-bottom))/4),46px);border-radius:12px;background:var(--ke);border:1px solid var(--ln);font-size:23px;font-weight:600;display:grid;place-items:center}
 #pad button:active{filter:brightness(1.25)}
 #pad .f{background:transparent;font-size:17px}
 #pad .n{grid-column:span 2;padding:0 10px;background:var(--hot);color:var(--hotx);border:0;font-size:20px;font-weight:700}
@@ -245,26 +246,26 @@ function rank(x){
  🔹 يستخدمه: الشاشة الرئيسية. */
 function render(){
   if(g.done)makeCard();
-  const tb=$('tb'),n=g.p.length,w=Math.max(82,Math.floor((tb.clientWidth-56)/n));
+  const tb=$('tb'),n=g.p.length,w=Math.max(96,tb.clientWidth/n), mid=n===4?2:1;
   tb.style.setProperty('--w',w+'px');
   const rk=rank(g),best=rk[0].s,ties=rk.filter(o=>o.pos===1).length,on=played(g)&&ties<n, won=i=>g.done&&on&&total(g,i)===best;
-  const fit=(t,m)=>Math.min(m,Math.floor((w-34)/(Math.max(t.length,1)*.62)));
-  const col=f=>g.p.map((_,i)=>`<div class="co">${f(i)}</div>`).join('');
+  const fit=(t,m)=>Math.min(m,Math.floor((w-56)/(Math.max(t.length,1)*.62)));
+  const col=(f,dot='')=>g.p.map((_,i)=>`<div class="co ${i===mid-1?'cb':i===mid?'ca':''}">${i===mid?dot:''}${f(i)}</div>`).join('');
   const foc=document.activeElement?.classList?.contains('ce');
-  tb.innerHTML=`<div class="in"><div class="rw hd"><div class="no">جولة</div>${col(i=>`<button class="nm ${g.done?(won(i)?'champ':''):i===at[1]?'on':''}" data-a="names" dir="auto" style="font-size:${w<95?13:16}px">${esc(g.p[i])}</button>`)}</div>`+
-  g.r.map((r,j)=>`<div class="rw ${j===at[0]&&!g.done?'on':''}"><button class="no" data-a="round" data-v="${j}" aria-label="خيارات الجولة ${j+1}">${j+1}</button>${col(i=>{
+  tb.innerHTML=`<div class="in"><div class="rw hd">${col(i=>`<button class="nm ${g.done?(won(i)?'champ':''):i===at[1]?'on':''}" data-a="names" dir="auto" style="font-size:${w<125?13:16}px">${esc(g.p[i])}</button>`)}</div>`+
+  g.r.map((r,j)=>`<div class="rw ${j===at[0]&&!g.done?'on':''}">${col(i=>{
     const a=!g.done&&j===at[0]&&i===at[1],v=r[i],t=v==null?(a?(neg?'-':''):'–'):String(v);
-    return `<button class="ce ${a?'a'+(fresh&&v!=null?' f':''):v==null?'e':''}" data-a="cell" data-v="${j},${i}" style="font-size:${fit(t,S.set.size)}px" aria-label="${esc(g.p[i])}، الجولة ${j+1}: ${v??'فارغ'}"><span>${t}</span></button>`})}</div>`).join('')+
-  `<div class="fl rw"><div class="no"></div>${col(()=>'')}</div><div class="rw tt"><div class="no">مجموع</div>${col(i=>{
+    return `<button class="ce ${a?'a'+(fresh&&v!=null?' f':''):v==null?'e':''}" data-a="cell" data-v="${j},${i}" style="font-size:${fit(t,S.set.size)}px" aria-label="${esc(g.p[i])}، الجولة ${j+1}: ${v??'فارغ'}"><span>${t}</span></button>`},`<button class="no" data-a="round" data-v="${j}" aria-label="خيارات الجولة ${j+1}"><b>${j+1}</b></button>`)}</div>`).join('')+
+  `<div class="fl rw">${col(()=>'')}</div><div class="rw tt">${col(i=>{
     const s=total(g,i),win=on&&s===best,t=fmt(s);
-    return `<div class="${win?'w':''}"><div class="sm" style="font-size:${Math.min(27,Math.floor((w-10)/(t.length*.6)))}px">${t}</div><small>${!on?(played(g)?'تعادل':'&nbsp;'):win?(ties>1?'متعادل':g.done?'الفائز':'المتصدر'):(w<95?'':g.low?'يزيد بـ ':'متأخر بـ ')+(w<95?`<bdi dir="ltr">−${fmt(Math.abs(best-s))}</bdi>`:fmt(Math.abs(best-s)))}</small></div>`})}</div></div>`;
+    return `<div class="${win?'w':''}"><div class="sm" style="font-size:${Math.min(27,Math.floor((w-36)/(t.length*.6)))}px">${t}</div><small>${!on?(played(g)?'تعادل':'&nbsp;'):win?(ties>1?'متعادل':g.done?'الفائز':'المتصدر'):(w<125?'':g.low?'يزيد بـ ':'متأخر بـ ')+(w<125?`<bdi dir="ltr">−${fmt(Math.abs(best-s))}</bdi>`:fmt(Math.abs(best-s)))}</small></div>`})}</div></div>`;
   drawPad();
   $('hs').innerHTML=g.done?`<button class="shr" data-a="share">${I.share}مشاركة النتيجة</button>`:`<button class="shr ng" data-a="new">${I.plus}لعبة جديدة</button>`;
   const c=tb.querySelector('.ce.a'); if(!c)return;
   if(foc)c.focus({preventScroll:true});
   const b=c.getBoundingClientRect(),q=tb.getBoundingClientRect(),h=tb.querySelector('.hd').offsetHeight,f=tb.querySelector('.tt').offsetHeight;
   if(b.top<q.top+h)tb.scrollTop-=q.top+h-b.top+4; else if(b.bottom>q.bottom-f)tb.scrollTop+=b.bottom-q.bottom+f+4;
-  if(b.left<q.left)tb.scrollLeft-=q.left-b.left+10; else if(b.right>q.right-48)tb.scrollLeft+=b.right-q.right+58;
+  if(b.left<q.left)tb.scrollLeft-=q.left-b.left+10; else if(b.right>q.right)tb.scrollLeft+=b.right-q.right+10;
 }
 /* 🔹 نهاية render */
 
@@ -473,7 +474,7 @@ const PAGES={
   `<div class="li ${g.done?'off':''}"><span>الفائز صاحب</span>${seg('low',[[0,'الأعلى'],[1,'الأقل']],+g.low)}</div>`+
   `<div class="li"><span>لوحة الإدخال</span>${seg('pad',[[0,'أرقام'],[1,'إضافة سريعة']],+S.set.quick)}</div>`+
   row('look','المظهر',S.set.auto?'تلقائي':THEMES[S.set.theme]?.[0])+row('result','الترتيب الحالي')+row('past','الألعاب السابقة',past().length)+(installed?'':row('install','تثبيت التطبيق'))+
-  `<div class="cr">ألعابك محفوظة على هذا الجهاز${offline?'<br>جاهز للعمل دون إنترنت ✓':''}<br>الإصدار 3</div>`+credit()],
+  `<div class="cr">ألعابك محفوظة على هذا الجهاز${offline?'<br>جاهز للعمل دون إنترنت ✓':''}<br>الإصدار 4</div>`+credit()],
  look:()=>['المظهر',`<div class="th">${Object.entries(THEMES).map(([k,v])=>`<button class="tc" data-a="theme" data-v="${k}" aria-pressed="${!S.set.auto&&S.set.theme===k}" style="background:${v[1]};color:${v[4]}">${v[0]}<p>${[0,1,0].map(a=>`<i style="background:${a?'#FF9F1C':v[6]};border-color:${a?v[4]:v[3]}"></i>`).join('')}</p></button>`).join('')}</div>`+
   `<div class="li"><span>تلقائي حسب وضع الآيفون</span>${seg('auto',[[1,'نعم'],[0,'لا']],+S.set.auto)}</div>`+
   `<div class="li" style="flex-wrap:wrap"><span>الخط</span>${seg('font',FONTS.map((f,i)=>[i,`<span style="font-family:'${f[0]}',${f[0]==='system-ui'?'system-ui':'sans-serif'}">${f[1]}</span>`]),S.set.font)}</div>`+
