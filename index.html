@@ -64,7 +64,7 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .tt{position:sticky;bottom:0;z-index:3;background:var(--to);border-top:1.5px solid var(--ln)}
 .tt .co{padding-block:8px 9px;text-align:center}
 /* بطاقات المجموع: إطار أخضر للمتصدر، أحمر للمتأخر، رمادي عند التعادل أو قبل اللعب */
-.sc{background:var(--pa);border:3px solid var(--ln);border-radius:18px;padding:5px 2px 6px}.sc.w{border-color:var(--le)}.sc.l{border-color:var(--rd)}.sc .sm{color:var(--tx);height:40px;line-height:40px}
+.sc{background:var(--pa);border:3px solid var(--ln);border-radius:16px;padding:2px 2px 3px}.sc.w{border-color:var(--le)}.sc.l{border-color:var(--rd)}.sc .sm{color:var(--tx);height:32px;line-height:32px}.sc small{line-height:18px}
 .sm{font-size:32px;font-weight:700;line-height:1.25;direction:ltr}
 .tt small{display:block;font-size:13px;font-weight:500;color:var(--mu);white-space:nowrap}
 .w,.tt .w small{color:var(--le)}
@@ -263,7 +263,7 @@ function render(){
     return `<button class="ce ${a?'a'+(fresh&&v!=null?' f':''):v==null?'e':''}" data-a="cell" data-v="${j},${i}" style="font-size:${fit(t,S.set.size)}px" aria-label="${esc(g.p[i])}، الجولة ${j+1}: ${v??'فارغ'}"><span>${t}</span></button>`},`<button class="no" data-a="round" data-v="${j}" aria-label="خيارات الجولة ${j+1}"><b>${j+1}</b></button>`)}</div>`).join('')+
   `<div class="fl rw">${col(()=>'')}</div><div class="rw tt">${col(i=>{
     const s=total(g,i),win=on&&s===best,t=fmt(s);
-    return `<div class="sc ${!on?'':win?'w':'l'}"><div class="sm" style="font-size:${Math.min(32,Math.floor((w-48)/(t.length*.6)))}px">${t}</div><small>${!on?(played(g)?'تعادل':'&nbsp;'):win?(ties>1?'متعادل':g.done?'الفائز':'المتصدر'):(w<125?'':g.low?'يزيد بـ ':'متأخر بـ ')+(w<125?`<bdi dir="ltr">−${fmt(Math.abs(best-s))}</bdi>`:fmt(Math.abs(best-s)))}</small></div>`})}</div></div>`;
+    return `<div class="sc ${!on?'':win?'w':'l'}"><div class="sm" style="font-size:${Math.min(28,Math.floor((w-48)/(t.length*.6)))}px">${t}</div><small>${!on?(played(g)?'تعادل':'&nbsp;'):win?(ties>1?'متعادل':g.done?'الفائز':'المتصدر'):(w<125?'':g.low?'يزيد بـ ':'متأخر بـ ')+(w<125?`<bdi dir="ltr">−${fmt(Math.abs(best-s))}</bdi>`:fmt(Math.abs(best-s)))}</small></div>`})}</div></div>`;
   drawPad();
   $('rd').textContent=g.m>0&&!g.done?(g.r.length>g.m?'جولة فاصلة':`الجولة ${g.r.length} من ${g.m}`):'';
   $('hs').innerHTML=g.done?`<button class="shr" data-a="share">${I.share}مشاركة النتيجة</button>`:`<button class="shr ng" data-a="new">${I.plus}لعبة جديدة</button>`;
@@ -491,7 +491,7 @@ const PAGES={
   `<div class="li ${g.done?'off':''}"><span>الفائز صاحب</span>${seg('low',[[0,'الأعلى'],[1,'الأقل']],+g.low)}</div>`+
   `<div class="li"><span>لوحة الإدخال</span>${seg('pad',[[0,'أرقام'],[1,'إضافة سريعة']],+S.set.quick)}</div>`+
   row('look','المظهر',S.set.auto?'تلقائي':THEMES[S.set.theme]?.[0])+row('result','الترتيب الحالي')+row('past','الألعاب السابقة',past().length)+(installed?'':row('install','تثبيت التطبيق'))+
-  `<div class="cr">ألعابك محفوظة على هذا الجهاز${offline?'<br>جاهز للعمل دون إنترنت ✓':''}<br>الإصدار 6</div>`+credit()],
+  `<div class="cr">ألعابك محفوظة على هذا الجهاز${offline?'<br>جاهز للعمل دون إنترنت ✓':''}<br>الإصدار 7</div>`+credit()],
  look:()=>['المظهر',`<div class="th">${Object.entries(THEMES).map(([k,v])=>`<button class="tc" data-a="theme" data-v="${k}" aria-pressed="${!S.set.auto&&S.set.theme===k}" style="background:${v[1]};color:${v[4]}">${v[0]}<p>${[0,1,0].map(a=>`<i style="background:${a?'#FF9F1C':v[6]};border-color:${a?v[4]:v[3]}"></i>`).join('')}</p></button>`).join('')}</div>`+
   `<div class="li"><span>تلقائي حسب وضع الآيفون</span>${seg('auto',[[1,'نعم'],[0,'لا']],+S.set.auto)}</div>`+
   `<div class="li" style="flex-wrap:wrap"><span>الخط</span>${seg('font',FONTS.map((f,i)=>[i,`<span style="font-family:'${f[0]}',${f[0]==='system-ui'?'system-ui':'sans-serif'}">${f[1]}</span>`]),S.set.font)}</div>`+
