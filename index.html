@@ -30,6 +30,7 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .app::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--sb,var(--bg));z-index:30}
 .top{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
 .top h1,.top h2{font-size:19px;font-weight:700}
+.top h1{text-align:center;line-height:1.25}.top h1 small{display:block;font-size:13px;font-weight:600;color:var(--mu)}.top h1 small:empty{display:none}
 .ic{width:44px;height:44px;display:grid;place-items:center;border-radius:10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* 🔹 نهاية القواعد العامة */
@@ -66,7 +67,7 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .w,.tt .w small{color:var(--le)}
 /* 🔹 نهاية جدول النقاط */
 </style>
-<header class="top"><button class="ic" data-a="menu" aria-label="القائمة"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><h1>منو يفوز اليوم؟</h1><div class="hs1" id="hs"></div></header>
+<header class="top"><button class="ic" data-a="menu" aria-label="القائمة"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><h1>منو يفوز اليوم؟<small id="rd"></small></h1><div class="hs1" id="hs"></div></header>
 <main id="tb"></main>
 <style>
 /* 🔹 الوظيفة: لوحة الإدخال بنحو ربع الشاشة، ولوحة نهاية اللعبة. */
@@ -98,7 +99,7 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .sg{display:flex;gap:6px;flex:none;flex-wrap:wrap}
 .sg button{padding:0 13px;height:44px;border:1.5px solid var(--ln);border-radius:10px;font-size:15px}.sg [aria-pressed=true]{background:var(--tx);color:var(--bg)}
 input{height:46px;border-radius:10px;border:1.5px solid var(--ln);background:var(--ke);padding:0 12px;font-size:17px}
-#tg{width:120px;text-align:center;direction:ltr}#tg::placeholder{color:var(--mu)}
+#tg,#mr{width:120px;text-align:center;direction:ltr}#tg::placeholder,#mr::placeholder{color:var(--mu)}.li small{display:block;font-size:13px;color:var(--hot)}
 .th{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 2px 12px}
 .tc{border-radius:14px;border:1.5px solid var(--ln);padding:12px;height:104px;display:flex;flex-direction:column;justify-content:space-between;font-weight:600;text-align:start}
 .tc[aria-pressed=true]{outline:3px solid var(--hot);outline-offset:2px}
@@ -172,11 +173,11 @@ let offline=false, prompter=null;
 
 /* newGame
  🔹 الوظيفة: إنشاء لعبة فارغة وجعلها الحالية.
- 🔹 الاستخدام: newGame(['أحمد','علي'], 5000, false)
+ 🔹 الاستخدام: newGame(['أحمد','علي'], 5000, false, 10) والأخير سقف الجولات (0 بدون)
  🔹 يستخدمه: بداية التشغيل وزر لعبة جديدة. */
-function newGame(p,t=0,low=false){
+function newGame(p,t=0,low=false,m=0){
   const id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  g=S.games[id]={id,p:[...p],r:[p.map(()=>null)],t,low,made:Date.now(),up:0,done:false};
+  g=S.games[id]={id,p:[...p],r:[p.map(()=>null)],t,low,m,made:Date.now(),up:0,done:false};
   S.set.cur=id; undo=[]; go(0,0);
 }
 /* 🔹 نهاية newGame */
@@ -260,6 +261,7 @@ function render(){
     const s=total(g,i),win=on&&s===best,t=fmt(s);
     return `<div class="${win?'w':''}"><div class="sm" style="font-size:${Math.min(27,Math.floor((w-36)/(t.length*.6)))}px">${t}</div><small>${!on?(played(g)?'تعادل':'&nbsp;'):win?(ties>1?'متعادل':g.done?'الفائز':'المتصدر'):(w<125?'':g.low?'يزيد بـ ':'متأخر بـ ')+(w<125?`<bdi dir="ltr">−${fmt(Math.abs(best-s))}</bdi>`:fmt(Math.abs(best-s)))}</small></div>`})}</div></div>`;
   drawPad();
+  $('rd').textContent=g.m>0&&!g.done?(g.r.length>g.m?'جولة فاصلة':`الجولة ${g.r.length} من ${g.m}`):'';
   $('hs').innerHTML=g.done?`<button class="shr" data-a="share">${I.share}مشاركة النتيجة</button>`:`<button class="shr ng" data-a="new">${I.plus}لعبة جديدة</button>`;
   const c=tb.querySelector('.ce.a'); if(!c)return;
   if(foc)c.focus({preventScroll:true});
@@ -289,7 +291,7 @@ function nextLabel(){
   const [j,i]=at;
   if(i<g.p.length-1)return 'التالي: '+esc(g.p[i+1]);
   if(j<g.r.length-1)return 'الجولة '+(j+2);
-  return reached()&&!g.r[j].includes(null)?'إعلان الفائز':'جولة جديدة';
+  return capped()||reached()&&!g.r[j].includes(null)?'إعلان الفائز':'جولة جديدة';
 }
 /* 🔹 نهاية nextLabel */
 
@@ -354,10 +356,10 @@ function move(d){
     if(j===g.r.length-1){
       const row=g.r[j],hole=row.indexOf(null);
       if(row.every(v=>v==null)){go(j,0);return render()}
-      if(reached()){
+      if(reached()||capped()){
         if(hole>=0){go(j,hole);return render()}
         if(rank(g).filter(o=>o.pos===1).length===1)return finish();
-        return ask('تعادل!','تساوى أصحاب المركز الأول بعد بلوغ نقاط الفوز.',[['جولة فاصلة',addRound],['إنهاء اللعبة بالتعادل',finish]]);
+        return ask('تعادل!','تساوى أصحاب المركز الأول.',[['جولة فاصلة',addRound],['إنهاء اللعبة بالتعادل',finish]]);
       }
       return addRound();
     }
@@ -375,11 +377,21 @@ function addRound(){g.r.push(g.p.map(()=>null));save();go(g.r.length-1,0);render
 /* 🔹 نهاية addRound */
 
 /* reached
- 🔹 الوظيفة: هل بلغ أحد اللاعبين نقاط الفوز المحددة؟
+ 🔹 الوظيفة: هل حان إعلان الفائز؟ ببلوغ نقاط الفوز أو باكتمال آخر جولة في السقف.
  🔹 الاستخدام: reached() ← true/false
  🔹 يستخدمه: move و nextLabel و close. */
-function reached(){return g.t>0&&g.p.some((_,k)=>total(g,k)>=g.t)}
+function reached(){
+  return g.t>0&&g.p.some((_,k)=>total(g,k)>=g.t)||g.m>0&&roundsDone()>=g.m&&!(capped()&&g.r[g.r.length-1].some(v=>v!=null)&&g.r[g.r.length-1].includes(null));
+}
 /* 🔹 نهاية reached */
+
+/* roundsDone / capped
+ 🔹 الوظيفة: عدد الجولات المسجلة فعلاً، وهل الجولة الحالية هي الأخيرة حسب السقف.
+ 🔹 الاستخدام: roundsDone() ← رقم، capped() ← true/false
+ 🔹 يستخدمه: reached و move و nextLabel وخانة عدد الجولات. */
+function roundsDone(){return g.r.filter(r=>r.some(v=>v!=null)).length}
+function capped(){return g.m>0&&g.r.length>=g.m}
+/* 🔹 نهاية roundsDone / capped */
 
 /* finish
  🔹 الوظيفة: إنهاء اللعبة وقفل الجولات وعرض صفحة الفوز.
@@ -471,10 +483,11 @@ const PAGES={
  menu:()=>['القائمة',`<button class="bt ng" style="margin:4px 0 8px" data-a="new"><span class="ngi">${I.plus}لعبة جديدة</span></button>`+(played(g)&&!g.done?row('end','إنهاء اللعبة وإعلان الفائز'):'')+(g.done?row('win','صفحة الفوز ومشاركة النتيجة'):'')+
   `<div class="li ${g.done?'off':''}"><span>اللاعبون</span>${step('pl',g.p.length)}</div>`+row('names','أسماء اللاعبين',g.p.map(n=>`<bdi>${esc(n)}</bdi>`).join('، '))+
   `<label class="li ${g.done?'off':''}"><span>نقاط الفوز</span><input id="tg" ${g.done?'disabled':''} inputmode="numeric" autocomplete="off" maxlength="6" placeholder="بدون" value="${g.t||''}"></label>`+
+  `<label class="li ${g.done?'off':''}"><span>عدد الجولات<small id="mn"></small></span><input id="mr" ${g.done?'disabled':''} inputmode="numeric" autocomplete="off" maxlength="3" placeholder="بدون" value="${g.m||''}"></label>`+
   `<div class="li ${g.done?'off':''}"><span>الفائز صاحب</span>${seg('low',[[0,'الأعلى'],[1,'الأقل']],+g.low)}</div>`+
   `<div class="li"><span>لوحة الإدخال</span>${seg('pad',[[0,'أرقام'],[1,'إضافة سريعة']],+S.set.quick)}</div>`+
   row('look','المظهر',S.set.auto?'تلقائي':THEMES[S.set.theme]?.[0])+row('result','الترتيب الحالي')+row('past','الألعاب السابقة',past().length)+(installed?'':row('install','تثبيت التطبيق'))+
-  `<div class="cr">ألعابك محفوظة على هذا الجهاز${offline?'<br>جاهز للعمل دون إنترنت ✓':''}<br>الإصدار 4</div>`+credit()],
+  `<div class="cr">ألعابك محفوظة على هذا الجهاز${offline?'<br>جاهز للعمل دون إنترنت ✓':''}<br>الإصدار 5</div>`+credit()],
  look:()=>['المظهر',`<div class="th">${Object.entries(THEMES).map(([k,v])=>`<button class="tc" data-a="theme" data-v="${k}" aria-pressed="${!S.set.auto&&S.set.theme===k}" style="background:${v[1]};color:${v[4]}">${v[0]}<p>${[0,1,0].map(a=>`<i style="background:${a?'#FF9F1C':v[6]};border-color:${a?v[4]:v[3]}"></i>`).join('')}</p></button>`).join('')}</div>`+
   `<div class="li"><span>تلقائي حسب وضع الآيفون</span>${seg('auto',[[1,'نعم'],[0,'لا']],+S.set.auto)}</div>`+
   `<div class="li" style="flex-wrap:wrap"><span>الخط</span>${seg('font',FONTS.map((f,i)=>[i,`<span style="font-family:'${f[0]}',${f[0]==='system-ui'?'system-ui':'sans-serif'}">${f[1]}</span>`]),S.set.font)}</div>`+
@@ -534,7 +547,7 @@ const A={
  same(){start(g.p)},
  new(){ask('لعبة جديدة',played(g)?'اللعبة الحالية تبقى في الألعاب السابقة.':'',[['بنفس اللاعبين',()=>start(g.p)],['بلاعبين جدد',()=>{start(names(g.p.length));open('names')}]])},
  load(v){g=S.games[v];undo=[];resume();saveSet({cur:v});close()},
- kill(v){ask('حذف هذه اللعبة؟','لا يمكن استعادتها بعد الحذف.',[['حذف اللعبة',()=>{const x=S.games[v];S.games[v]={id:v,del:true,up:0};if(x===g)newGame(x.p,x.t,x.low);save(S.games[v]);saveSet();open('past')}]])},
+ kill(v){ask('حذف هذه اللعبة؟','لا يمكن استعادتها بعد الحذف.',[['حذف اللعبة',()=>{const x=S.games[v];S.games[v]={id:v,del:true,up:0};if(x===g)newGame(x.p,x.t,x.low,x.m);save(S.games[v]);saveSet();open('past')}]])},
  ans(v){closeAsk();acts[v][1]()},no:closeAsk,
  win(){open('win');makeCard()},
  end(){ask('إنهاء اللعبة؟','ستُقفل الجولات ويُعلن الفائز. يمكنك تصحيح آخر جولة بعدها.',[['إنهاء وإعلان الفائز',finish]])},
@@ -546,7 +559,7 @@ const A={
   const a=document.createElement('a');a.href=card.url;a.download='natija.png';a.click();
   if(b){const h=b.innerHTML;b.textContent='حُفظت الصورة';setTimeout(()=>b.innerHTML=h,2200)}}
 };
-function start(p){newGame(p,g.t,g.low);saveSet();close()}
+function start(p){newGame(p,g.t,g.low,g.m);saveSet();close()}
 /* 🔹 نهاية A */
 
 /* ═════════ الأحداث والتشغيل ═════════
@@ -554,8 +567,10 @@ function start(p){newGame(p,g.t,g.low);saveSet();close()}
  🔹 الاستخدام: يعمل تلقائياً عند فتح الصفحة.
  🔹 يستخدمه: التطبيق كله. */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b);else if(e.target.id==='dl')closeAsk()});
+const digits=t=>t.value=t.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');
 document.addEventListener('input',e=>{const t=e.target;
-  if(t.id==='tg'){const v=t.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');t.value=v;g.t=+v||0;save()}
+  if(t.id==='tg'){g.t=+digits(t);save()}
+  else if(t.id==='mr'){const v=+digits(t),d=roundsDone(),bad=v>0&&v<d;$('mn').textContent=bad?'سُجلت '+d+' جولات، فلا يقل عنها':'';if(!bad){g.m=v;save()}}
   else if(t.dataset.n){const i=+t.dataset.n;g.p[i]=t.value.trim()||'لاعب '+(i+1);save()}});
 document.addEventListener('keydown',e=>{
   if(!$('dl').hidden){if(e.key==='Escape')closeAsk();return}
