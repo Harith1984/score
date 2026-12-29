@@ -93,9 +93,11 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #pad.end button{width:100%;height:50px;font-size:16px;direction:rtl}#pad.end .n{font-size:18px;margin-bottom:8px}
 .hs1{min-width:44px;display:grid;justify-items:end}.shr{height:40px;border-radius:99px;background:var(--hot);color:var(--hotx);font-size:14px;font-weight:700;padding:0 13px;display:flex;gap:6px;align-items:center;white-space:nowrap}.shr svg{width:17px;height:17px;stroke-width:2.4}
 .ng{background:#2FBF71!important;color:#04210F!important;border:0!important}.ng svg,.shr svg{flex:none}.ngi{display:flex;gap:8px;align-items:center;justify-content:center}.ngi svg{width:22px;height:22px;stroke-width:3}.shr.ng{background:transparent!important;color:var(--le)!important;box-shadow:inset 0 0 0 1.5px var(--le)}.shr.ng svg{width:15px;height:15px;stroke-width:3.4}
+.nr input:placeholder-shown{direction:rtl;text-align:right}.nr input::placeholder{color:var(--mu)}
 .up{flex:none;height:44px;padding:0 18px;border-radius:12px;background:var(--hot);color:var(--hotx);font-size:16px;font-weight:700;display:flex;gap:8px;align-items:center}.up svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .tm{flex:none;background:var(--pa);border-radius:16px;padding:12px;margin-top:12px;box-shadow:inset 0 2px 3px var(--gd),0 0 0 1px var(--gd),0 1.5px 0 1px var(--gl)}.tm h4{display:flex;align-items:center;justify-content:space-between;min-height:24px;font-size:15px;color:var(--mu);font-weight:600}.tm .nr{margin-top:8px}
 .tabs{flex:none;display:flex;margin:4px 0 6px}.tabs button{flex:1}
+.pr{display:flex!important;align-items:center;justify-content:space-between;gap:10px;line-height:1.7}.pr span{display:flex;align-items:center;min-width:0;overflow-wrap:anywhere}.pr svg,.pr i{flex:none;width:17px;height:17px;margin-inline-end:7px;fill:currentColor}.pr b{flex:none;font-weight:700}.pr.w{color:var(--le)}.hs small{padding-inline-start:24px}
 .nm.champ{color:var(--le)}.nm.champ::before{content:"★ "}
 /* 🔹 نهاية لوحة الإدخال */
 </style>
@@ -155,7 +157,7 @@ input{height:46px;border-radius:10px;border:1.5px solid var(--ln);background:var
  🔹 الوظيفة: الثيمات والخطوط والأيقونات واسم المصمم.
  🔹 الاستخدام: لإضافة ثيم أضف سطراً في THEMES بترتيب KEYS نفسه.
  🔹 يستخدمه: applyTheme وصفحة المظهر ولوحة الإدخال. */
-const VER='14', AUTHOR='Eng.Harith Albayati', KEY='score-app', MAXP=10;
+const VER='15', AUTHOR='Eng.Harith Albayati', KEY='score-app', MAXP=10;
 const KEYS=['bg','pa','ln','tx','mu','ke','band','to','le'];
 const THEMES={
  navy:['كحلي داكن','#0E1A2F','#15243F','#3A5179','#FFFFFF','#A9B8D3','#233A61','#182A49','#0A1324','#5FDD94'],
@@ -222,13 +224,14 @@ const total=(x,i)=>x.r.reduce((s,r)=>s+(r[i]||0),0);
 
 /* الفرق
  🔹 الوظيفة: لاعبو كل فريق محفوظون في g.k (مصفوفة لكل فريق، والعدد متساوٍ دائماً)، واسم الفريق في g.p يُشتق منهم.
- 🔹 الاستخدام: size(g) ← عدد لاعبي الفريق (1 بلا فرق) · teamName(['محمد','حارث'],0) ← «محمد وحارث» · syncTeams() بعد أي تغيير.
+ 🔹 الاستخدام: size(g) ← عدد لاعبي الفريق (1 بلا فرق) · shortName(['محمد','حارث'],0) ← «محمد» (الاسم المعروض في اللعبة) · teamName(...) ← «محمد وحارث» (تبويب الفرق في الإحصائيات) · syncTeams() بعد أي تغيير.
  🔹 يستخدمه: صفحة الأسماء والإحصائيات وبدء اللعبة. */
 const MAXT=4;
 const size=x=>x.k?x.k[0].length:1;
 const isDef=t=>/^(لاعب|الفريق) \d+$/.test(t);
 const teamName=(a,i)=>a.filter(Boolean).join(' و')||'الفريق '+(i+1);
-const syncTeams=()=>{if(g.k)g.p=g.k.map(teamName)};
+const shortName=(a,i)=>a.find(Boolean)||'الفريق '+(i+1);
+const syncTeams=(x=g)=>{if(x.k)x.p=x.k.map(shortName)};
 const words=t=>t.trim().split(/\s*[+،,&\/]\s*|\s+و\s+|\s+/).filter(Boolean);
 /* splitAll: تقسيم الأسماء إلى لاعبين إن كان عدد الكلمات متساوياً في كل الفرق، وإلا null */
 const splitAll=p=>{const a=p.map(words),n=a[0].length;return n>1&&n<=MAXT&&!p.some(isDef)&&a.every(x=>x.length===n)?a:null};
@@ -256,7 +259,7 @@ function valid(x){
  🔹 يستخدمه: التشغيل و save و saveSet. */
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');
-    if(d){for(const k in d.games)if(valid(d.games[k])){const x=S.games[k]=d.games[k];if(x.k&&!(Array.isArray(x.k)&&x.k.length===x.p?.length&&x.k.every(a=>Array.isArray(a)&&a.length>1&&a.length===x.k[0].length&&a.every(t=>typeof t==='string'))))delete x.k} Object.assign(S.set,d.set);if(Array.isArray(d.arch))S.arch=d.arch}}catch{}
+    if(d){for(const k in d.games)if(valid(d.games[k])){const x=S.games[k]=d.games[k];if(x.k&&!(Array.isArray(x.k)&&x.k.length===x.p?.length&&x.k.every(a=>Array.isArray(a)&&a.length>1&&a.length===x.k[0].length&&a.every(t=>typeof t==='string'))))delete x.k;syncTeams(x)} Object.assign(S.set,d.set);if(Array.isArray(d.arch))S.arch=d.arch}}catch{}
 }
 function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 /* 🔹 نهاية load / store */
@@ -558,7 +561,7 @@ async function makeCard(){
   c.width=W;c.height=H;
   const ff=S.set.font==3?'system-ui':`"${(FONTS[S.set.font]||FONTS[0])[0]}"`, F=(z,w=700)=>`${w} ${z}px ${ff},system-ui`;
   const [cup,logo]=await Promise.all([pic('data:image/svg+xml,'+encodeURIComponent(CUP)),pic('logo.svg'),...[600,700].map(w=>document.fonts.load(`${w} 40px ${ff}`,'فوز Ab1').catch(()=>{}))]);
-  const rk=rank(x),win=rk.filter(o=>o.pos===1),tie=win.length>1;
+  const rk=rank(x).map(o=>x.k?{...o,n:teamName(x.k[o.i],o.i)}:o) /* الصورة تعرض كل أفراد الفريق */,win=rk.filter(o=>o.pos===1),tie=win.length>1;
   /* نص يصغر تلقائياً ليناسب العرض */
   const T=(t,px,y,z,col,max,al='center',w=700)=>{k.direction=/[\u0600-\u06FF]/.test(t)?'rtl':'ltr';k.textAlign=al;k.textBaseline='middle';k.fillStyle=col;do k.font=F(z,w);while(k.measureText(t).width>max&&(z-=2)>16);k.fillText(t,px,y)};
   /* الخلفية والأشعة */
@@ -584,6 +587,18 @@ async function makeCard(){
 }
 const day=t=>new Date(t).toLocaleDateString('ar-IQ-u-nu-latn',{day:'numeric',month:'long',year:'numeric'});
 /* 🔹 نهاية makeCard */
+
+/* pastRows
+ 🔹 الوظيفة: أسطر لعبة سابقة؛ كل فريق بأسماء لاعبيه تفصلها فارزة ونقاطه، والفائز بالأخضر مع نجمة.
+ 🔹 الاستخدام: pastRows(x)؛ التعادل واللعبة الجارية بلا نجمة.
+ 🔹 يستخدمه: صفحة الألعاب السابقة. */
+function pastRows(x){
+  const rk=rank(x),over=x!==g||g.done,tie=rk.filter(o=>o.pos===1).length>1;
+  return rk.map(o=>{const w=over&&!tie&&o.pos===1,n=x.k?x.k[o.i].filter(Boolean).join('، ')||o.n:o.n;
+    return `<strong class="pr ${w?'w':''}"><span>${w?'<svg viewBox="0 0 24 24" role="img" aria-label="الفائز"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.6 7.1L12 17.6l-6.4 3.7 1.6-7.1L1.800 9.4 9 8.600z"/></svg>':'<i></i>'}<bdi>${esc(n)}</bdi></span><b>${fmt(o.s)}</b></strong>`}).join('')+
+    `<small>${day(x.made)}${over?tie?' – تعادل':'':' – اللعبة الحالية'}</small>`;
+}
+/* 🔹 نهاية pastRows */
 
 /* PAGES
  🔹 الوظيفة: محتوى كل صفحة فرعية [العنوان، المحتوى].
@@ -664,7 +679,7 @@ function askTeams(){
   if(!r)return;
   const key=id(r.p),n=splitAll(r.p)[0].length,again=()=>{store();render();open('stats');askTeams()};
   ask(r.p.join(' ضد '),`كم لاعباً في كل فريق؟ (${splitAll(r.p).map(a=>a.join('، ')).join(' / ')}). يُطبَّق الجواب على ألعابهم السابقة كلها.`,[
-    [(n===2?'لاعبان':n+' لاعبين')+' في كل فريق',()=>{for(const x of [...S.arch,...Object.values(S.games)])if(x.p&&!x.k&&id(x.p)===key){x.k=splitAll(x.p);x.p=x.k.map(teamName)}again()}],
+    [(n===2?'لاعبان':n+' لاعبين')+' في كل فريق',()=>{for(const x of [...S.arch,...Object.values(S.games)])if(x.p&&!x.k&&id(x.p)===key){x.k=splitAll(x.p);syncTeams(x)}again()}],
     ['لاعب واحد في كل فريق',()=>{saveSet({solo:[...no,key]});again()}]]);
 }
 /* 🔹 نهاية results / stats / askTeams */
@@ -698,7 +713,7 @@ const PAGES={
   (isAndroid?['افتح قائمة المتصفح Chrome (⋮).','اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».']:['افتح هذه الصفحة في متصفح Safari.','اضغط زر المشاركة (مربع يخرج منه سهم للأعلى). إن لم تجده فاضغط زر ··· أولاً.','اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».'])
   .concat('افتح التطبيق من أيقونته مرة واحدة والإنترنت متصل، وبعدها يعمل دون إنترنت.').map((t,i)=>`<div class="st"><b>${i+1}</b><span>${t}</span></div>`).join('')+'<div style="height:10px;flex:none"></div>'+
   (prompter?'<button class="bt" data-a="doInstall">تثبيت الآن</button>':'')+`<button class="bt ${prompter?'o':''}" data-a="close">متابعة في المتصفح</button>`+credit()],
- past:()=>['الألعاب السابقة',(removable().length?`<button class="da" data-a="wipe">${I.bin}حذف كل الألعاب</button>`:'')+past().map(x=>`<div class="hs"><button data-a="load" data-v="${esc(x.id)}"><strong>${rank(x).map(o=>`<bdi>${esc(o.n)}</bdi> ${fmt(o.s)}`).join(' · ')}</strong><small>${day(x.made)}${x===g?' – اللعبة الحالية':''}</small></button><button class="x" data-a="kill" data-v="${esc(x.id)}" aria-label="حذف اللعبة">${I.x}</button></div>`).join('')||'<div class="win"><p>ستظهر هنا كل لعبة تسجّل فيها نقاطاً</p></div>']};
+ past:()=>['الألعاب السابقة',(removable().length?`<button class="da" data-a="wipe">${I.bin}حذف كل الألعاب</button>`:'')+past().map(x=>`<div class="hs"><button data-a="load" data-v="${esc(x.id)}">${pastRows(x)}</button><button class="x" data-a="kill" data-v="${esc(x.id)}" aria-label="حذف اللعبة">${I.x}</button></div>`).join('')||'<div class="win"><p>ستظهر هنا كل لعبة تسجّل فيها نقاطاً</p></div>']};
 /* 🔹 نهاية PAGES */
 
 /* open / close
@@ -739,7 +754,7 @@ const A={
  font(v){saveSet({font:+v});applyTheme();open('look')},
  size(v){saveSet({size:Math.min(32,Math.max(16,S.set.size+ +v))});applyTheme();open('look')},
  same(){start(g.p,g.k)},
- new(){ask('لعبة جديدة',played(g)?'اللعبة الحالية تبقى في الألعاب السابقة.':'',[['بنفس اللاعبين',()=>start(g.p,g.k)],['بلاعبين جدد',()=>{const k=g.k&&g.k.map(a=>a.map(()=>''));start(k?k.map(teamName):names(g.p.length),k);open('names')}]])},
+ new(){ask('لعبة جديدة',played(g)?'اللعبة الحالية تبقى في الألعاب السابقة.':'',[['بنفس اللاعبين',()=>start(g.p,g.k)],['بلاعبين جدد',()=>{const k=g.k&&g.k.map(a=>a.map(()=>''));start(k?k.map(shortName):names(g.p.length),k);open('names')}]])},
  load(v){g=S.games[v];undo=[];resume();saveSet({cur:v});close()},
  update(){ask('تحديث التطبيق','سيتم إعادة تشغيل التطبيق للتحديث. ألعابك المحفوظة تبقى كما هي.',[['تحديث الآن',updateApp]])},
  wipe(){const n=removable().length;ask('حذف كل الألعاب؟',`ستُحذف ${n===1?'لعبة واحدة':n===2?'لعبتان':n<11?n+' ألعاب':n+' لعبة'} ولا يمكن استعادتها.`+(g.done||!played(g)?'':' اللعبة الحالية تبقى.'),[['حذف الألعاب وإبقاء الإحصائيات',()=>wipe(true)],['حذف الألعاب والإحصائيات',()=>wipe(false)]])},
