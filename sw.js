@@ -15,7 +15,7 @@ self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 /* 🔹 الطلبات: من ذاكرة الهاتف أولاً، ثم تحديث النسخة المحفوظة في الخلفية */
 self.addEventListener('fetch',e=>{
   const r=e.request, scope=self.registration.scope;
-  if(r.method!=='GET'||!r.url.startsWith(scope))return;
+  if(r.method!=='GET'||!r.url.startsWith(scope)||r.url.includes('?u='))return; /* ?u= زر التحديث يجلب من الشبكة مباشرة */
   const key=r.mode==='navigate'?scope:r.url;
   e.respondWith((async()=>{
     const c=await caches.open(CACHE), old=await c.match(key);
