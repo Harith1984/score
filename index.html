@@ -103,6 +103,19 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 </style>
 <div id="pad"></div>
 <style>
+/* 🔹 الوظيفة: رأس الشاشة: «لعبة جديدة» صغير يميناً وزر القائمة يساراً، والقائمة لوحة تخرج من اليسار فوق شاشة معتمة.
+   🔹 الاستخدام: الصنف dr على pg يجعله لوحة جانبية، وout يخرجها؛ والعنصر sh هو التعتيم ولمسه يغلق القائمة.
+   🔹 يستخدمه: open و close. */
+#app>.top{display:grid;grid-template-columns:1fr auto 1fr}#app>.top>.ic{order:3;justify-self:end}#app>.top>.hs1{order:1;justify-self:start;justify-items:start}#app>.top>h1{order:2}
+.hs1 .shr{height:32px;font-size:13px;padding:0 11px;gap:5px}.hs1 .shr svg{width:14px;height:14px}.hs1 .shr.ng svg{width:12px;height:12px}
+.hs1 .shr{position:relative}.hs1 .shr::after{content:'';position:absolute;top:-6px;right:0;bottom:-6px;left:0}
+#pg.dr{right:auto;width:84%;max-width:340px;background:var(--pa);border-radius:0 20px 20px 0;box-shadow:1px 0 0 var(--gl),8px 0 30px #0007;overflow:hidden;animation:drin .26s cubic-bezier(.2,.75,.25,1)}
+#pg.dr .top .ic:first-child{order:3}#pg.dr .top h2{order:2}#pg.dr .top .ic:last-child{order:1}
+#pg.out{transform:translateX(-105%);transition:transform .2s ease-in;pointer-events:none}
+#sh{position:absolute;inset:0;z-index:9;background:#0009;animation:shin .26s}#sh[hidden]{display:none}
+@keyframes drin{from{transform:translateX(-100%)}}@keyframes shin{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){#pg.dr,#sh{animation:none}#pg.out{transition:none}}
+/* 🔹 نهاية الرأس والقائمة الجانبية */
 /* 🔹 الوظيفة: الصفحات الفرعية (القائمة، المظهر، الأسماء، النتيجة، السجل) ونافذة التأكيد. */
 #pg{position:absolute;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 #pg[hidden],#dl[hidden]{display:none}
@@ -147,6 +160,7 @@ input{height:46px;border-radius:10px;border:1.5px solid var(--ln);background:var
 @keyframes fall{to{transform:translateY(90dvh) rotate(620deg)}}
 /* 🔹 نهاية الصفحات الفرعية */
 </style>
+<div id="sh" data-a="close" hidden></div>
 <section id="pg" hidden></section>
 <style>
 /* 🔹 الوظيفة: صفحة الترحيب و«عن التطبيق»: ألوان ثابتة لا تتبع المظهر، وحركة CSS نحو ثانيتين.
@@ -165,6 +179,8 @@ input{height:46px;border-radius:10px;border:1.5px solid var(--ln);background:var
 .if b{display:block;font-size:17px;font-weight:700;line-height:1.35}.if small{display:block;font-size:14px;color:#b9c3e2;line-height:1.45}
 .ir{height:1px;flex:none;background:rgba(255,255,255,.12);transform-origin:right}
 .ib{flex:none;width:100%;min-height:54px;border-radius:14px;background:#eb9a50;color:#1a1f45;font-size:19px;font-weight:700;margin-top:clamp(10px,2.2vh,20px)}
+.ib small{display:block;font-size:13.5px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.i2{flex:none;display:flex;gap:10px;margin-top:clamp(10px,2.2vh,20px)}.i2 .ib{margin:0;min-height:54px;min-width:0;padding:0 10px;line-height:1.25;flex:1.7}.i2 .ib.o{flex:1;background:transparent;border:1.5px solid #eb9a50;color:#f5b378;font-size:16px}
 .id{margin:auto auto 0;padding-top:16px;display:flex;align-items:center;gap:12px;direction:ltr;text-align:left;flex:none}.id img{width:62px;height:62px;border-radius:50%}
 .id small{display:block;font-size:13px;color:#b9c3e2;line-height:1.4}.id b{display:block;font-size:18px;font-weight:700;line-height:1.35}
 .ic2{direction:ltr;text-align:center;font-size:12.5px;color:#b9c3e2;margin:8px 0 0}.iv{text-align:center;font-size:12.5px;color:#b9c3e2;margin:1px 0 0}
@@ -189,7 +205,7 @@ input{height:46px;border-radius:10px;border:1.5px solid var(--ln);background:var
  🔹 الوظيفة: الثيمات والخطوط والأيقونات واسم المصمم.
  🔹 الاستخدام: لإضافة ثيم أضف سطراً في THEMES بترتيب KEYS نفسه.
  🔹 يستخدمه: applyTheme وصفحة المظهر ولوحة الإدخال. */
-const VER='16', AUTHOR='Eng.Harith Albayati', KEY='score-app', MAXP=10;
+const VER='17', AUTHOR='Eng.Harith Albayati', KEY='score-app', MAXP=10;
 const KEYS=['bg','pa','ln','tx','mu','ke','band','to','le'];
 const THEMES={
  navy:['كحلي داكن','#0E1A2F','#15243F','#3A5179','#FFFFFF','#A9B8D3','#233A61','#182A49','#0A1324','#5FDD94'],
@@ -759,12 +775,23 @@ const FEATS=[
   ['صورة للفائز','صورة جاهزة للمشاركة عند انتهاء اللعبة','<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5H3.500c0 3.500 1.300 5 4 5.500M17 5h3.500c0 3.500-1.300 5-4 5.500M12 14v4M8 20h8"/>'],
   ['سجل وإحصائيات','ألعابك السابقة ونسبة فوز كل لاعب، دون إنترنت','<path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/>']];
 let later=null;
+/* introBtns
+ 🔹 الوظيفة: أزرار الترحيب حسب اللعبة: لم تنتهِ ← «إكمال اللعبة» مع النتيجة و«لعبة جديدة» · انتهت ← «لعبة جديدة» فقط · لم تبدأ ← «ابدأ اللعب».
+ 🔹 الاستخدام: introBtns(n)؛ الزر الذي يحمل data-go="new" يفتح نافذة لعبة جديدة بعد الدخول.
+ 🔹 يستخدمه: intro. */
+function introBtns(n){
+  if(g.done)return `<button ${n('ib a1')} data-go="new">لعبة جديدة</button>`;
+  if(!played(g))return `<button ${n('ib a1')}>ابدأ اللعب</button>`;
+  const l=rank(g),t=g.p.length===2?g.p.map((p,i)=>`<bdi>${esc(p)}</bdi> ${fmt(total(g,i))}`).join(' – '):l[1]&&l[1].pos===1?'تعادل '+fmt(l[0].s):`المتصدر <bdi>${esc(l[0].n)}</bdi> ${fmt(l[0].s)}`;
+  return `<div ${n('i2 a1')}><button class="ib">إكمال اللعبة<small>${t}</small></button><button class="ib o" data-go="new">لعبة جديدة</button></div>`;
+}
+/* 🔹 نهاية introBtns */
 function intro(about=false){
   let i=0;const n=c=>`class="${c}" style="--i:${i++}"`;
   $('in').className=about?'ab':'';
   $('in').innerHTML=`<div class="iw">${about?`<button class="ic ix" aria-label="رجوع">${I.back}</button>`:''}${LOGO}<h1 ${n('in1 a1')}>منو يفوز اليوم؟</h1><p ${n('in2 a1')}>سجّل النقاط، واعرف الفائز</p>`+
     FEATS.map(([t,d,p],k)=>(k?`<div ${n('ir a3')}></div>`:'')+`<div ${n('if a2')}><i><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg></i><span><b>${t}</b><small>${d}</small></span></div>`).join('')+
-    (about?'':`<button ${n('ib a1')}>دخول</button>`)+
+    (about?'':introBtns(n))+
     `<div ${n('id a1')}><img src="logo.svg" alt=""><span><small>Designed &amp; Developed by</small><b>Eng. Harith Albayati</b></span></div><p ${n('ic2 a1')}>© 2026 Harith Albayati. All rights reserved.</p><p ${n('iv a1')}>الإصدار ${VER}</p></div>`;
   $('in').hidden=false;$('in').scrollTop=0;
   for(const e of $('app').children)if(e!==$('in'))e.inert=true;
@@ -775,20 +802,23 @@ function leaveIntro(){
   $('in').hidden=true;$('in').innerHTML='';for(const e of $('app').children)e.inert=false;
   applyTheme();if(later){later();later=null}
 }
-$('in').addEventListener('click',e=>{e.stopPropagation();if(!$('in').classList.contains('ab')||e.target.closest('.ix'))leaveIntro()});
+$('in').addEventListener('click',e=>{e.stopPropagation();if(!$('in').classList.contains('ab')||e.target.closest('.ix')){const go=e.target.closest('[data-go]');leaveIntro();if(go)A.new()}});
 /* 🔹 نهاية intro / leaveIntro */
 
 /* open / close
  🔹 الوظيفة: فتح صفحة فرعية أو العودة إلى الشاشة الرئيسية.
  🔹 الاستخدام: open('menu')، close()
  🔹 يستخدمه: كل أزرار التنقل. */
+let outT;
 function open(v){
   if(fillZeros()){fresh=true;render()}
   const same=view===v,y=same?$('pg').querySelector('.bd')?.scrollTop||0:0,[t,h]=PAGES[v]();view=v;
-  $('pg').innerHTML=`<div class="top"><button class="ic" data-a="back" aria-label="رجوع">${I.back}</button><h2>${t}</h2><div class="ic"></div></div><div class="bd">${h}</div>`;
+  $('pg').innerHTML=`<div class="top"><button class="ic" data-a="back" aria-label="${v==='menu'?'إغلاق القائمة':'رجوع'}">${v==='menu'?I.x:I.back}</button><h2>${t}</h2><div class="ic"></div></div><div class="bd">${h}</div>`;
+  const dr=v==='menu';clearTimeout(outT);$('pg').classList.remove('out');$('pg').classList.toggle('dr',dr);$('sh').hidden=!dr;
   $('pg').hidden=false;$('pg').querySelector('.bd').scrollTop=y;
 }
-function close(){view='';$('pg').hidden=true;
+function close(){const dr=view==='menu';view='';$('sh').hidden=true;
+  if(dr){$('pg').classList.add('out');clearTimeout(outT);outT=setTimeout(()=>{$('pg').hidden=true;$('pg').classList.remove('out')},200)}else $('pg').hidden=true;
   const l=g.r[g.r.length-1],full=l.every(v=>v!=null)||g.r.length>1&&l.every(v=>v==null);
   if(!g.done&&!fixing&&full&&reached()&&rank(g).filter(o=>o.pos===1).length===1)return finish();
   render()}
