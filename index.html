@@ -148,6 +148,38 @@ input{height:46px;border-radius:10px;border:1.5px solid var(--ln);background:var
 /* 🔹 نهاية الصفحات الفرعية */
 </style>
 <section id="pg" hidden></section>
+<style>
+/* 🔹 الوظيفة: صفحة الترحيب و«عن التطبيق»: ألوان ثابتة لا تتبع المظهر، وحركة CSS نحو ثانيتين.
+   🔹 الاستخدام: كل عنصر متحرك يحمل --i (ترتيبه)، والأصناف up / rt / ln تحدد نوع الحركة.
+   🔹 يستخدمه: الدالة intro. */
+#in{position:absolute;inset:0;z-index:30;background:#17235a;box-shadow:0 0 0 100vmax #17235a;color:#fff;overflow:auto;-webkit-overflow-scrolling:touch;cursor:pointer}
+#in[hidden]{display:none}#in:focus{outline:0}#in.ab{cursor:auto}
+.iw{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:calc(clamp(14px,3.4vh,34px) + env(safe-area-inset-top)) 24px calc(8px + env(safe-area-inset-bottom))}
+#in.ab .iw{padding-top:calc(44px + env(safe-area-inset-top))}
+.il{display:block;flex:none;width:124px;height:124px;margin:0 auto clamp(8px,5.2vh,48px);fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.in1{font-size:40px;font-weight:700;line-height:1.2;text-align:center;margin:0}
+.in2{font-size:17px;color:#b9c3e2;text-align:center;margin:6px 0 clamp(8px,2.4vh,22px)}
+.if{display:flex;align-items:center;gap:14px;padding:10px 0;flex:none}
+.if i{flex:none;width:40px;height:40px;border-radius:50%;background:#26356f;display:grid;place-items:center}
+.if svg{width:21px;height:21px;fill:none;stroke:#f5b378;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.if b{display:block;font-size:17px;font-weight:700;line-height:1.35}.if small{display:block;font-size:14px;color:#b9c3e2;line-height:1.45}
+.ir{height:1px;flex:none;background:rgba(255,255,255,.12);transform-origin:right}
+.ib{flex:none;width:100%;min-height:54px;border-radius:14px;background:#eb9a50;color:#1a1f45;font-size:19px;font-weight:700;margin-top:clamp(10px,2.2vh,20px)}
+.id{margin:auto auto 0;padding-top:16px;display:flex;align-items:center;gap:12px;direction:ltr;text-align:left;flex:none}.id img{width:62px;height:62px;border-radius:50%}
+.id small{display:block;font-size:13px;color:#b9c3e2;line-height:1.4}.id b{display:block;font-size:18px;font-weight:700;line-height:1.35}
+.ic2{direction:ltr;text-align:center;font-size:12.5px;color:#b9c3e2;margin:8px 0 0}.iv{text-align:center;font-size:12.5px;color:#b9c3e2;margin:1px 0 0}
+.ix{position:absolute;top:calc(6px + env(safe-area-inset-top));right:10px;color:#fff}
+.a1{animation:iup .55s cubic-bezier(.2,.75,.25,1) both}.a2{animation:irt .55s cubic-bezier(.2,.75,.25,1) both}.a3{animation:iln .55s cubic-bezier(.2,.75,.25,1) both}
+.a1,.a2,.a3{animation-delay:calc(.35s + var(--i)*.075s)}
+@keyframes iup{from{opacity:0;transform:translateY(16px)}}@keyframes irt{from{opacity:0;transform:translateX(34px)}}@keyframes iln{from{transform:scaleX(0)}}
+.il rect,.il .o{transform-box:fill-box;transform-origin:center}
+.il .m{stroke-dasharray:80;animation:idr .6s ease-out both}.il .p{animation:ipl .5s cubic-bezier(.2,.75,.25,1) both;animation-delay:calc(.25s + var(--i)*.14s)}
+.il .o{animation:iok .6s cubic-bezier(.3,.7,.3,1) 1.1s both}
+@keyframes idr{from{stroke-dashoffset:80;opacity:0}}@keyframes ipl{from{opacity:0;transform:scale(.55)}}@keyframes iok{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.16)}80%{transform:scale(.96)}}
+@media(prefers-reduced-motion:reduce){#in *{animation:none!important}}
+/* 🔹 نهاية صفحة الترحيب */
+</style>
+<div id="in" tabindex="-1" role="dialog" aria-modal="true" aria-label="منو يفوز اليوم؟" hidden></div>
 <div id="ts" role="status" hidden></div>
 <div id="dl" hidden role="dialog" aria-modal="true"></div>
 </div>
@@ -157,7 +189,7 @@ input{height:46px;border-radius:10px;border:1.5px solid var(--ln);background:var
  🔹 الوظيفة: الثيمات والخطوط والأيقونات واسم المصمم.
  🔹 الاستخدام: لإضافة ثيم أضف سطراً في THEMES بترتيب KEYS نفسه.
  🔹 يستخدمه: applyTheme وصفحة المظهر ولوحة الإدخال. */
-const VER='15', AUTHOR='Eng.Harith Albayati', KEY='score-app', MAXP=10;
+const VER='16', AUTHOR='Eng.Harith Albayati', KEY='score-app', MAXP=10;
 const KEYS=['bg','pa','ln','tx','mu','ke','band','to','le'];
 const THEMES={
  navy:['كحلي داكن','#0E1A2F','#15243F','#3A5179','#FFFFFF','#A9B8D3','#233A61','#182A49','#0A1324','#5FDD94'],
@@ -289,7 +321,7 @@ function applyTheme(){
   s.setProperty('--sb',k==='light'?'#14203A':t[1]);
   s.setProperty('--fs',S.set.size+'px');
   s.setProperty('--ff',S.set.font==3?'system-ui':`"${(FONTS[S.set.font]||FONTS[0])[0]}"`);
-  document.querySelector('meta[name=theme-color]').content=t[1];
+  document.querySelector('meta[name=theme-color]').content=$('in').hidden?t[1]:'#17235a';
 }
 /* 🔹 نهاية applyTheme */
 
@@ -695,7 +727,7 @@ const PAGES={
   `<label class="li ${g.done?'off':''}"><span>نقاط الفوز</span><input id="tg" ${g.done?'disabled':''} inputmode="numeric" autocomplete="off" maxlength="6" placeholder="بدون" value="${g.t||''}"></label>`+
   `<label class="li ${g.done?'off':''}"><span>عدد الجولات<small id="mn"></small></span><input id="mr" ${g.done?'disabled':''} inputmode="numeric" autocomplete="off" maxlength="3" placeholder="بدون" value="${g.m||''}"></label>`+
   `<div class="li ${g.done?'off':''}"><span>الفائز صاحب</span>${seg('low',[[0,'الأعلى'],[1,'الأقل']],+g.low)}</div>`+
-  row('look','المظهر',S.set.auto?'تلقائي':THEMES[S.set.theme]?.[0])+row('past','الألعاب السابقة',past().length)+row('stats','الإحصائيات')+`<div class="li"><span>تحديث التطبيق<small>الإصدار ${VER}</small></span><button class="up" data-a="update"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.7"/><path d="M20 4v7h-7"/></svg>تحديث</button></div>`+(installed?'':row('install','تثبيت التطبيق'))+
+  row('look','المظهر',S.set.auto?'تلقائي':THEMES[S.set.theme]?.[0])+row('past','الألعاب السابقة',past().length)+row('stats','الإحصائيات')+`<div class="li"><span>تحديث التطبيق<small>الإصدار ${VER}</small></span><button class="up" data-a="update"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.7"/><path d="M20 4v7h-7"/></svg>تحديث</button></div>`+(installed?'':row('install','تثبيت التطبيق'))+row('about','عن التطبيق')+
   `<div class="cr">ألعابك محفوظة على هذا الجهاز${offline?'<br>جاهز للعمل دون إنترنت ✓':''}</div>`+credit()],
  look:()=>['المظهر',`<div class="th">${Object.entries(THEMES).map(([k,v])=>`<button class="tc" data-a="theme" data-v="${k}" aria-pressed="${!S.set.auto&&S.set.theme===k}" style="background:${v[1]};color:${v[4]}">${v[0]}<p>${[0,1,0].map(a=>`<i style="background:${a?'#FF9F1C':v[6]};border-color:${a?v[4]:v[3]}"></i>`).join('')}</p></button>`).join('')}</div>`+
   `<div class="li"><span>تلقائي حسب وضع الآيفون</span>${seg('auto',[[1,'نعم'],[0,'لا']],+S.set.auto)}</div>`+
@@ -715,6 +747,36 @@ const PAGES={
   (prompter?'<button class="bt" data-a="doInstall">تثبيت الآن</button>':'')+`<button class="bt ${prompter?'o':''}" data-a="close">متابعة في المتصفح</button>`+credit()],
  past:()=>['الألعاب السابقة',(removable().length?`<button class="da" data-a="wipe">${I.bin}حذف كل الألعاب</button>`:'')+past().map(x=>`<div class="hs"><button data-a="load" data-v="${esc(x.id)}">${pastRows(x)}</button><button class="x" data-a="kill" data-v="${esc(x.id)}" aria-label="حذف اللعبة">${I.x}</button></div>`).join('')||'<div class="win"><p>ستظهر هنا كل لعبة تسجّل فيها نقاطاً</p></div>']};
 /* 🔹 نهاية PAGES */
+
+/* intro / leaveIntro
+ 🔹 الوظيفة: صفحة الترحيب عند كل فتح جديد، والصفحة نفسها في «عن التطبيق» مع زر رجوع وبدون زر «دخول».
+ 🔹 الاستخدام: intro() للترحيب · intro(true) لصفحة «عن التطبيق» · leaveIntro() للدخول أو الرجوع. لا تمس بيانات الألعاب.
+ 🔹 يستخدمه: التشغيل وصف «عن التطبيق» في القائمة. */
+const LOGO='<svg class="il" viewBox="0 0 100 100" aria-hidden="true"><path class="m" d="M50 12v76"/>'+[[60,15],[14,15],[60,39.500],[14,39.500],[14,64]].map(([x,y],i)=>`<rect class="p" style="--i:${i}" x="${x}" y="${y}" width="26" height="17" rx="8.500"/>`).join('')+'<rect class="o" x="60" y="64" width="26" height="17" rx="8.500" fill="#eb9a50" stroke="#eb9a50"/></svg>';
+const FEATS=[
+  ['تسجيل سريع','اكتب النقاط وثبّتها، فينتقل إلى اللاعب التالي','<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>'],
+  ['لاعبون وفرق','لعب فردي أو فرق متساوية، حتى 4 لاعبين في الفريق','<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/>'],
+  ['صورة للفائز','صورة جاهزة للمشاركة عند انتهاء اللعبة','<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5H3.500c0 3.500 1.300 5 4 5.500M17 5h3.500c0 3.500-1.300 5-4 5.500M12 14v4M8 20h8"/>'],
+  ['سجل وإحصائيات','ألعابك السابقة ونسبة فوز كل لاعب، دون إنترنت','<path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/>']];
+let later=null;
+function intro(about=false){
+  let i=0;const n=c=>`class="${c}" style="--i:${i++}"`;
+  $('in').className=about?'ab':'';
+  $('in').innerHTML=`<div class="iw">${about?`<button class="ic ix" aria-label="رجوع">${I.back}</button>`:''}${LOGO}<h1 ${n('in1 a1')}>منو يفوز اليوم؟</h1><p ${n('in2 a1')}>سجّل النقاط، واعرف الفائز</p>`+
+    FEATS.map(([t,d,p],k)=>(k?`<div ${n('ir a3')}></div>`:'')+`<div ${n('if a2')}><i><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg></i><span><b>${t}</b><small>${d}</small></span></div>`).join('')+
+    (about?'':`<button ${n('ib a1')}>دخول</button>`)+
+    `<div ${n('id a1')}><img src="logo.svg" alt=""><span><small>Designed &amp; Developed by</small><b>Eng. Harith Albayati</b></span></div><p ${n('ic2 a1')}>© 2026 Harith Albayati. All rights reserved.</p><p ${n('iv a1')}>الإصدار ${VER}</p></div>`;
+  $('in').hidden=false;$('in').scrollTop=0;
+  for(const e of $('app').children)if(e!==$('in'))e.inert=true;
+  $('in').focus({preventScroll:true});applyTheme();
+}
+function leaveIntro(){
+  if($('in').hidden)return;
+  $('in').hidden=true;$('in').innerHTML='';for(const e of $('app').children)e.inert=false;
+  applyTheme();if(later){later();later=null}
+}
+$('in').addEventListener('click',e=>{e.stopPropagation();if(!$('in').classList.contains('ab')||e.target.closest('.ix'))leaveIntro()});
+/* 🔹 نهاية intro / leaveIntro */
 
 /* open / close
  🔹 الوظيفة: فتح صفحة فرعية أو العودة إلى الشاشة الرئيسية.
@@ -745,7 +807,7 @@ const A={
  undo(){const u=g.done?0:undo.pop();if(!u)return;const d=JSON.parse(u);if(d.p.length!==g.p.length||size(d)!==size(g)){g.p=d.p;if(d.k)g.k=d.k;else delete g.k}g.r=d.r;go(...d.at);save();render()},
  cell(v){if(g.done)return;go(...v.split(',').map(Number));render()},
  round(v){if(g.done)return;v=+v;ask('الجولة '+(v+1),'حذف الجولة يزيل نقاط كل اللاعبين فيها. يمكنك التراجع بعدها.',[['حذف الجولة',()=>{mark();g.r.splice(v,1);if(!g.r.length)g.r=[g.p.map(()=>null)];resume();save();render()}]])},
- menu(){open('menu')},names(){open('names')},look(){open('look')},past(){open('past')},install(){open('install')},async doInstall(){const p=prompter;prompter=null;if(p){p.prompt();await p.userChoice;close()}},stats(){tab='p';open('stats');askTeams()},close,
+ menu(){open('menu')},names(){open('names')},look(){open('look')},past(){open('past')},install(){open('install')},async doInstall(){const p=prompter;prompter=null;if(p){p.prompt();await p.userChoice;close()}},about(){intro(true)},stats(){tab='p';open('stats');askTeams()},close,
  back(){['look','past','install','stats'].includes(view)?open('menu'):close()},
  sz(v){setSize(size(g)+ +v)},tab(v){tab=v;open('stats')},pl(v){setPlayers(v>0?-1:g.p.length-1)},cut(v){setPlayers(+v)},
  low(v){g.low=!!+v;save();open('menu')},
@@ -794,6 +856,7 @@ document.addEventListener('focusin',e=>{if(e.target.tagName==='INPUT'){entered=e
 document.addEventListener('click',e=>{if(e.target.tagName==='INPUT'&&entered===e.target){entered=null;pick(e.target);setTimeout(()=>pick(e.target),60)}});
 /* 🔹 نهاية تحديد المحتوى */
 document.addEventListener('keydown',e=>{
+  if(!$('in').hidden){if(e.key==='Escape'||e.key==='Enter'&&e.target===$('in')&&!$('in').classList.contains('ab'))leaveIntro();return}
   if(!$('dl').hidden){if(e.key==='Escape')closeAsk();return}
   if(view){if(e.key==='Escape')A.back();else if(e.key==='Enter'&&e.target.dataset.n)(($('n'+(+e.target.dataset.n+1)))||e.target).focus();return}
   if(e.metaKey||e.ctrlKey||e.altKey)return;
@@ -810,6 +873,8 @@ g=S.games[S.set.cur];
 if(!g||g.del)newGame(names(2));else resume();
 fitScreen();addEventListener('resize',fitScreen);
 applyTheme();render();
+/* الترحيب: مرة لكل فتح جديد. sessionStorage يبقى ما دام التطبيق مفتوحاً، فلا تظهر عند إعادة التحميل أو الرجوع إليه */
+{let seen;try{seen=sessionStorage.getItem(KEY+'-in');sessionStorage.setItem(KEY+'-in','1')}catch{}if(!seen)intro()}
 let lastW=0;const ro=new ResizeObserver(()=>{const w=$('tb').clientWidth+'x'+$('tb').clientHeight;if(w!==lastW){lastW=w;render()}});ro.observe($('tb'));
 /* setup
  🔹 الوظيفة: تفعيل العمل دون إنترنت، وطلب حفظ دائم، وإظهار إرشاد التثبيت أول مرة.
@@ -819,7 +884,7 @@ if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
   navigator.serviceWorker.ready.then(()=>{offline=true;if(view==='menu'&&document.activeElement?.tagName!=='INPUT')open('menu')});
 }
-try{const f=sessionStorage.getItem(KEY+'-from');if(f){sessionStorage.removeItem(KEY+'-from');toast(f===VER?'لديك أحدث إصدار ('+VER+')':'تم التحديث إلى الإصدار '+VER)}}catch{}
+try{const f=sessionStorage.getItem(KEY+'-from');if(f){sessionStorage.removeItem(KEY+'-from');const say=()=>toast(f===VER?'لديك أحدث إصدار ('+VER+')':'تم التحديث إلى الإصدار '+VER);$('in').hidden?say():later=say}}catch{}
 navigator.storage?.persist?.().catch(()=>{});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompter=e;if(view==='install')open('install')});
 if(!installed&&(isIOS||isAndroid)){let seen;try{seen=localStorage.getItem(KEY+'-hint');localStorage.setItem(KEY+'-hint','1')}catch{}if(!seen)open('install')}
