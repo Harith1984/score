@@ -98,6 +98,9 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .tm{flex:none;background:var(--pa);border-radius:16px;padding:12px;margin-top:12px;box-shadow:inset 0 2px 3px var(--gd),0 0 0 1px var(--gd),0 1.5px 0 1px var(--gl)}.tm h4{display:flex;align-items:center;justify-content:space-between;min-height:24px;font-size:15px;color:var(--mu);font-weight:600}.tm .nr{margin-top:8px}
 .tabs{flex:none;display:flex;margin:4px 0 6px}.tabs button{flex:1}
 .pr{display:flex!important;align-items:center;justify-content:space-between;gap:10px;line-height:1.7}.pr span{display:flex;align-items:center;min-width:0;overflow-wrap:anywhere}.pr svg,.pr i{flex:none;width:17px;height:17px;margin-inline-end:7px;fill:currentColor}.pr b{flex:none;font-weight:700}.pr.w{color:var(--le)}.hs small{padding-inline-start:24px}
+.app.dro::before{display:none}
+#pad .z{grid-column:span 2}
+@keyframes nud{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}#pad .n.nudge{animation:nud .18s 2}
 .nm.champ{color:var(--le)}.nm.champ::before{content:"★ "}
 /* 🔹 نهاية لوحة الإدخال */
 </style>
@@ -205,7 +208,7 @@ input{height:46px;border-radius:10px;border:1.5px solid var(--ln);background:var
  🔹 الوظيفة: الثيمات والخطوط والأيقونات واسم المصمم.
  🔹 الاستخدام: لإضافة ثيم أضف سطراً في THEMES بترتيب KEYS نفسه.
  🔹 يستخدمه: applyTheme وصفحة المظهر ولوحة الإدخال. */
-const VER='17', AUTHOR='Eng.Harith Albayati', KEY='score-app', MAXP=10;
+const VER='18', AUTHOR='Eng.Harith Albayati', KEY='score-app', MAXP=10;
 const KEYS=['bg','pa','ln','tx','mu','ke','band','to','le'];
 const THEMES={
  navy:['كحلي داكن','#0E1A2F','#15243F','#3A5179','#FFFFFF','#A9B8D3','#233A61','#182A49','#0A1324','#5FDD94'],
@@ -408,27 +411,22 @@ function drawPad(){
 /* 🔹 نهاية drawPad */
 
 /* nextLabel
- 🔹 الوظيفة: نص الزر الكبير وشكله: باهت قبل الكتابة، ثم «ثبّت» مع الرقم واسم اللاعب.
+ 🔹 الوظيفة: نص الزر الكبير: «إضافة جولة»، أو «إعلان الفائز» عند بلوغ نقاط الفوز أو آخر جولة. باهت (off) حين ينقص الجولة شيء.
  🔹 الاستخدام: nextLabel() ← [النص، الصنف]
  🔹 يستخدمه: drawPad. */
 function nextLabel(){
-  if(rest)return [reached()||capped()?'إعلان الفائز':'جولة جديدة',''];
-  const v=cur(),n=`<bdi>${esc(g.p[at[1]])}</bdi>`;
-  if(v==null&&at[0]===g.r.length-1)return ['اكتب نقاط '+n,'off'];
-  const num=`<bdi dir="ltr">${v||0}</bdi>`;
-  return ends()?[`ثبّت ${num} وأعلن الفائز`,'long']:[`ثبّت ${num} لـ ${n}`,g.p[at[1]].length+String(v).length>12?'long':''];
+  const row=g.r[g.r.length-1];
+  if(row.every(v=>v==null))return early()?['إعلان الفائز','']:['إضافة جولة','off'];
+  return reached()||capped()?['إعلان الفائز',row.includes(null)?'off':'']:['إضافة جولة',''];
 }
 /* 🔹 نهاية nextLabel */
 
-/* ends
- 🔹 الوظيفة: هل تثبيت الحقل الحالي ينهي اللعبة بفائز واحد؟
- 🔹 الاستخدام: ends() ← true/false
- 🔹 يستخدمه: nextLabel. */
-function ends(){
-  const l=g.r.length-1;
-  return at[0]===l&&!(fixing&&at[1]<g.p.length-1)&&!g.r[l].includes(null)&&(reached()||capped())&&rank(g).filter(o=>o.pos===1).length===1;
-}
-/* 🔹 نهاية ends */
+/* early
+ 🔹 الوظيفة: هل بلغ متصدر واحد نقاط الفوز والجولة الأخيرة ما زالت فارغة؟ (بعد تصحيح جولة قديمة)
+ 🔹 الاستخدام: early() ← true/false
+ 🔹 يستخدمه: nextLabel و newRound. */
+function early(){return g.r.length>1&&reached()&&rank(g).filter(o=>o.pos===1).length===1}
+/* 🔹 نهاية early */
 
 /* endPad
  🔹 الوظيفة: اللوحة التي تحل محل الأرقام بعد انتهاء اللعبة وقفلها.
@@ -447,9 +445,9 @@ function endPad(){
 function keys(){
   const b=(a,v,t,c='',l='')=>`<button class="${c}" data-a="${a}" data-v="${v}" ${l?`aria-label="${l}"`:''}>${t}</button>`;
   const num=[[1,2,3],[4,5,6],[7,8,9]];
-  const side=[b('del','',I.del,'f','حذف'),b('neg','','±','f','تغيير الإشارة'),b('prev','','السابق','f')];
+  const side=[b('del','',I.del,'f','حذف'),b('neg','','±','f','تغيير الإشارة'),b('undo','',I.undo,'f','تراجع')];
   return num.map((r,i)=>r.map(v=>b('dig',v,v)).join('')+side[i]).join('')+
-    b('undo','',I.undo,'f','تراجع')+b('dig',0,0)+b('next','','التالي','n');
+    b('dig',0,0,'z')+b('next','','إضافة جولة','n');
 }
 /* 🔹 نهاية keys */
 
@@ -465,11 +463,11 @@ function fillZeros(){
 /* 🔹 نهاية fillZeros */
 
 /* go / resume
- 🔹 الوظيفة: نقل الحقل الفعال؛ resume ينتقل إلى أول حقل فارغ، ويفتح جولة إن اكتملت الأخيرة.
+ 🔹 الوظيفة: نقل الحقل الفعال؛ resume ينتقل إلى أول حقل فارغ، وإن اكتملت الأخيرة فلا حقل فعال حتى يلمس المستخدم حقلاً أو يضيف جولة.
  🔹 الاستخدام: go(رقم الجولة، رقم اللاعب) بدءاً من الصفر.
  🔹 يستخدمه: لمس الحقول والتالي والسابق وفتح لعبة. */
 function go(j,i){fillZeros();rest=false;if(j!==g.r.length-1)fixing=false;at=[j,i];fresh=true;neg=false;touched=false}
-function resume(){if(g.done)return go(g.r.length-1,0);const j=g.r.length-1,i=g.r[j].indexOf(null);if(i>=0)return go(j,i);if(reached()||capped()){go(j,g.p.length-1);rest=true}else{g.r.push(g.p.map(()=>null));go(j+1,0)}}
+function resume(){if(g.done)return go(g.r.length-1,0);const j=g.r.length-1,i=g.r[j].indexOf(null);if(i>=0)return go(j,i);go(j,g.p.length-1);rest=true}
 /* 🔹 نهاية go / resume */
 
 /* mark
@@ -490,34 +488,29 @@ function put(v){
 }
 /* 🔹 نهاية put */
 
-/* move
- 🔹 الوظيفة: زر التثبيت والسابق. التثبيت ينقل فوراً إلى حقل اللاعب التالي، وبعد آخر لاعب إلى الجولة التالية.
- 🔹 الاستخدام: move(1) للتثبيت (لا يعمل والحقل فارغ)، move(-1) للسابق.
- 🔹 يستخدمه: الزر الكبير وزر السابق ولوحة المفاتيح. */
-function move(d){
+/* newRound
+ 🔹 الوظيفة: الزر الكبير: إضافة جولة جديدة فقط، أو إعلان الفائز. لا يتنقل بين حقول الجولة؛ التنقل بلمس الحقل.
+ 🔹 الاستخدام: newRound()؛ الحقول المتروكة فارغة في الجولة السابقة تُثبَّت صفراً، وزر التراجع يلغي الإضافة.
+ 🔹 يستخدمه: الزر الكبير ومفتاح Enter. */
+function newRound(){
   if(g.done)return;
-  let [j,i]=at;const n=g.p.length,last=g.r.length-1,row=g.r[last];
-  if(d<0){
-    if(!rest&&--i<0){if(!j)return;j--;i=n-1}
-    go(j,i);return render();
+  const l=g.r.length-1,row=g.r[l];
+  if(row.every(v=>v==null)){
+    if(early())return finish();
+    if(at[0]!==l||rest){go(l,0);render()}
+    return nudge('#tb .ce.a');
   }
-  if(rest)return complete();
-  if(j===last&&cur()==null){const c=$('tb').querySelector('.ce.a');c.classList.remove('nudge');void c.offsetWidth;c.classList.add('nudge');return}
-  if(j<last)resume();
-  else if(fixing&&i<n-1)go(j,i+1);
-  else{
-    let k=row.indexOf(null,i+1);if(k<0)k=row.indexOf(null);
-    if(k<0)return complete();
-    go(j,k);
-  }
-  render();
+  if(!reached()&&!capped()){mark();return addRound()}
+  const hole=row.includes(null);complete();if(hole)nudge('#tb .ce.a');
 }
-/* 🔹 نهاية move */
+/* nudge: هزة خفيفة تلفت النظر إلى عنصر · nudge('#pad .n') */
+function nudge(q){const e=document.querySelector(q);if(!e)return;e.classList.remove('nudge');void e.offsetWidth;e.classList.add('nudge')}
+/* 🔹 نهاية newRound */
 
 /* complete
- 🔹 الوظيفة: ما يحدث عند اكتمال الجولة: إعلان الفائز، أو سؤال التعادل، أو جولة جديدة تلقائياً.
+ 🔹 الوظيفة: عند بلوغ نهاية اللعبة: إعلان الفائز، أو سؤال التعادل، أو الانتقال إلى الحقل الناقص.
  🔹 الاستخدام: complete()
- 🔹 يستخدمه: move. */
+ 🔹 يستخدمه: newRound. */
 function complete(){
   if(!reached()&&!capped())return addRound();
   const hole=g.r[g.r.length-1].indexOf(null);
@@ -529,23 +522,23 @@ function complete(){
 /* 🔹 نهاية complete */
 
 /* wake
- 🔹 الوظيفة: عند كتابة رقم بعد اكتمال الجولة تُفتح جولة جديدة تلقائياً.
- 🔹 الاستخدام: wake() ← false إذا انتهت اللعبة ولا تجوز الكتابة.
- 🔹 يستخدمه: أزرار الأرقام والإضافة السريعة. */
-function wake(){if(!rest)return true;if(reached()||capped())return false;addRound();return true}
+ 🔹 الوظيفة: إذا اكتملت الجولة ولم يُلمس حقل، لا يُكتب الرقم فوق نتيجة قديمة، بل يهتز الزر الكبير.
+ 🔹 الاستخدام: wake() ← false إذا لا يوجد حقل فعال.
+ 🔹 يستخدمه: أزرار الأرقام. */
+function wake(){if(rest)nudge('#pad .n');return !rest}
 /* 🔹 نهاية wake */
 
 /* addRound
  🔹 الوظيفة: فتح جولة جديدة فارغة والانتقال إليها.
  🔹 الاستخدام: addRound()
- 🔹 يستخدمه: move والجولة الفاصلة. */
+ 🔹 يستخدمه: newRound والجولة الفاصلة. */
 function addRound(){g.r.push(g.p.map(()=>null));save();go(g.r.length-1,0);render()}
 /* 🔹 نهاية addRound */
 
 /* reached
  🔹 الوظيفة: هل حان إعلان الفائز؟ ببلوغ نقاط الفوز أو باكتمال آخر جولة في السقف.
  🔹 الاستخدام: reached() ← true/false
- 🔹 يستخدمه: move و nextLabel و close. */
+ 🔹 يستخدمه: newRound و nextLabel و close. */
 function reached(){
   return g.t>0&&g.p.some((_,k)=>total(g,k)>=g.t)||g.m>0&&roundsDone()>=g.m&&!(capped()&&g.r[g.r.length-1].some(v=>v!=null)&&g.r[g.r.length-1].includes(null));
 }
@@ -554,7 +547,7 @@ function reached(){
 /* roundsDone / capped
  🔹 الوظيفة: عدد الجولات المسجلة فعلاً، وهل الجولة الحالية هي الأخيرة حسب السقف.
  🔹 الاستخدام: roundsDone() ← رقم، capped() ← true/false
- 🔹 يستخدمه: reached و move و nextLabel وخانة عدد الجولات. */
+ 🔹 يستخدمه: reached و newRound و nextLabel وخانة عدد الجولات. */
 function roundsDone(){return g.r.filter(r=>r.some(v=>v!=null)).length}
 function capped(){return g.m>0&&g.r.length>=g.m}
 /* 🔹 نهاية roundsDone / capped */
@@ -562,7 +555,7 @@ function capped(){return g.m>0&&g.r.length>=g.m}
 /* finish
  🔹 الوظيفة: إنهاء اللعبة وقفل الجولات وعرض صفحة الفوز.
  🔹 الاستخدام: finish()
- 🔹 يستخدمه: move و close وزر إنهاء اللعبة. */
+ 🔹 يستخدمه: newRound و close وزر إنهاء اللعبة. */
 function finish(){
   fixing=false;
   while(g.r.length>1&&g.r[g.r.length-1].every(v=>v==null))g.r.pop();
@@ -770,7 +763,7 @@ const PAGES={
  🔹 يستخدمه: التشغيل وصف «عن التطبيق» في القائمة. */
 const LOGO='<svg class="il" viewBox="0 0 100 100" aria-hidden="true"><path class="m" d="M50 12v76"/>'+[[60,15],[14,15],[60,39.500],[14,39.500],[14,64]].map(([x,y],i)=>`<rect class="p" style="--i:${i}" x="${x}" y="${y}" width="26" height="17" rx="8.500"/>`).join('')+'<rect class="o" x="60" y="64" width="26" height="17" rx="8.500" fill="#eb9a50" stroke="#eb9a50"/></svg>';
 const FEATS=[
-  ['تسجيل سريع','اكتب النقاط وثبّتها، فينتقل إلى اللاعب التالي','<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>'],
+  ['تسجيل سريع','المس حقل اللاعب واكتب نقاطه، وتُحفظ فوراً','<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>'],
   ['لاعبون وفرق','لعب فردي أو فرق متساوية، حتى 4 لاعبين في الفريق','<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/>'],
   ['صورة للفائز','صورة جاهزة للمشاركة عند انتهاء اللعبة','<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5H3.500c0 3.500 1.300 5 4 5.500M17 5h3.500c0 3.500-1.300 5-4 5.500M12 14v4M8 20h8"/>'],
   ['سجل وإحصائيات','ألعابك السابقة ونسبة فوز كل لاعب، دون إنترنت','<path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/>']];
@@ -814,10 +807,10 @@ function open(v){
   if(fillZeros()){fresh=true;render()}
   const same=view===v,y=same?$('pg').querySelector('.bd')?.scrollTop||0:0,[t,h]=PAGES[v]();view=v;
   $('pg').innerHTML=`<div class="top"><button class="ic" data-a="back" aria-label="${v==='menu'?'إغلاق القائمة':'رجوع'}">${v==='menu'?I.x:I.back}</button><h2>${t}</h2><div class="ic"></div></div><div class="bd">${h}</div>`;
-  const dr=v==='menu';clearTimeout(outT);$('pg').classList.remove('out');$('pg').classList.toggle('dr',dr);$('sh').hidden=!dr;
+  const dr=v==='menu';clearTimeout(outT);$('pg').classList.remove('out');$('pg').classList.toggle('dr',dr);$('sh').hidden=!dr;$('app').classList.toggle('dro',dr&&document.documentElement.style.colorScheme!=='light');
   $('pg').hidden=false;$('pg').querySelector('.bd').scrollTop=y;
 }
-function close(){const dr=view==='menu';view='';$('sh').hidden=true;
+function close(){const dr=view==='menu';view='';$('sh').hidden=true;$('app').classList.remove('dro');
   if(dr){$('pg').classList.add('out');clearTimeout(outT);outT=setTimeout(()=>{$('pg').hidden=true;$('pg').classList.remove('out')},200)}else $('pg').hidden=true;
   const l=g.r[g.r.length-1],full=l.every(v=>v!=null)||g.r.length>1&&l.every(v=>v==null);
   if(!g.done&&!fixing&&full&&reached()&&rank(g).filter(o=>o.pos===1).length===1)return finish();
@@ -833,7 +826,7 @@ const A={
  dig(v){if(g.done||!wake())return;const c=cur();if(fresh||c==null)put((neg?-1:1)*+v||0);else{const s=String(Math.abs(c))+v;put((c<0||neg?-1:1)*+s)}if(cur())neg=false},
  del(){if(rest)return;const c=cur();neg=false;if(c==null)return render();if(fresh)return put(null);const s=String(Math.abs(c)).slice(0,-1);put(!s?null:(c<0?-1:1)*+s)},
  neg(){if(rest)return;const c=cur();if(c)put(-c);else{neg=!neg;render()}},
- next(){move(1)},prev(){move(-1)},
+ next(){newRound()},
  undo(){const u=g.done?0:undo.pop();if(!u)return;const d=JSON.parse(u);if(d.p.length!==g.p.length||size(d)!==size(g)){g.p=d.p;if(d.k)g.k=d.k;else delete g.k}g.r=d.r;go(...d.at);save();render()},
  cell(v){if(g.done)return;go(...v.split(',').map(Number));render()},
  round(v){if(g.done)return;v=+v;ask('الجولة '+(v+1),'حذف الجولة يزيل نقاط كل اللاعبين فيها. يمكنك التراجع بعدها.',[['حذف الجولة',()=>{mark();g.r.splice(v,1);if(!g.r.length)g.r=[g.p.map(()=>null)];resume();save();render()}]])},
@@ -892,7 +885,7 @@ document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key,inBtn=e.target.closest?.('button:not(.ce)');
   if(/^\d$/.test(k))A.dig(k);else if(k==='Backspace')A.del();else if(k==='-')A.neg();
-  else if(k==='Enter'&&!inBtn||k==='ArrowLeft')move(1);else if(k==='ArrowRight')move(-1);
+  else if(k==='Enter'&&!inBtn)newRound();else if(k==='ArrowLeft'&&at[1]<g.p.length-1){go(at[0],at[1]+1);render()}else if(k==='ArrowRight'&&at[1]){go(at[0],at[1]-1);render()}
   else if(k==='ArrowUp'&&at[0]){go(at[0]-1,at[1]);render()}else if(k==='ArrowDown'&&at[0]<g.r.length-1){go(at[0]+1,at[1]);render()}else return;
   e.preventDefault()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&fillZeros()){fresh=true;render()}});
