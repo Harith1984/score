@@ -100,7 +100,7 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .pr{display:flex!important;align-items:center;justify-content:space-between;gap:10px;line-height:1.7}.pr span{display:flex;align-items:center;min-width:0;overflow-wrap:anywhere}.pr svg,.pr i{flex:none;width:17px;height:17px;margin-inline-end:7px;fill:currentColor}.pr b{flex:none;font-weight:700}.pr.w{color:var(--le)}.hs small{padding-inline-start:24px}
 .app.dro::before{display:none}
 #pad .z{grid-column:span 2}
-@keyframes nud{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}#pad .n.nudge{animation:nud .18s 2}
+@keyframes nud{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}#pad .n.nudge,.ce.nudge{animation:nud .18s 2}
 .nm.champ{color:var(--le)}.nm.champ::before{content:"★ "}
 /* 🔹 نهاية لوحة الإدخال */
 </style>
@@ -208,7 +208,7 @@ input{height:46px;border-radius:10px;border:1.5px solid var(--ln);background:var
  🔹 الوظيفة: الثيمات والخطوط والأيقونات واسم المصمم.
  🔹 الاستخدام: لإضافة ثيم أضف سطراً في THEMES بترتيب KEYS نفسه.
  🔹 يستخدمه: applyTheme وصفحة المظهر ولوحة الإدخال. */
-const VER='18', AUTHOR='Eng.Harith Albayati', KEY='score-app', MAXP=10;
+const VER='19', AUTHOR='Eng.Harith Albayati', KEY='score-app', MAXP=10;
 const KEYS=['bg','pa','ln','tx','mu','ke','band','to','le'];
 const THEMES={
  navy:['كحلي داكن','#0E1A2F','#15243F','#3A5179','#FFFFFF','#A9B8D3','#233A61','#182A49','#0A1324','#5FDD94'],
@@ -411,13 +411,13 @@ function drawPad(){
 /* 🔹 نهاية drawPad */
 
 /* nextLabel
- 🔹 الوظيفة: نص الزر الكبير: «إضافة جولة»، أو «إعلان الفائز» عند بلوغ نقاط الفوز أو آخر جولة. باهت (off) حين ينقص الجولة شيء.
+ 🔹 الوظيفة: نص الزر الكبير: «إضافة جولة»، أو «إعلان الفائز» عند بلوغ نقاط الفوز أو آخر جولة. بإطار فقط (off) حتى تمتلئ كل حقول الجولة الحالية، ثم يمتلئ باللون.
  🔹 الاستخدام: nextLabel() ← [النص، الصنف]
  🔹 يستخدمه: drawPad. */
 function nextLabel(){
   const row=g.r[g.r.length-1];
   if(row.every(v=>v==null))return early()?['إعلان الفائز','']:['إضافة جولة','off'];
-  return reached()||capped()?['إعلان الفائز',row.includes(null)?'off':'']:['إضافة جولة',''];
+  return [reached()||capped()?'إعلان الفائز':'إضافة جولة',row.includes(null)?'off':''];
 }
 /* 🔹 نهاية nextLabel */
 
@@ -490,7 +490,7 @@ function put(v){
 
 /* newRound
  🔹 الوظيفة: الزر الكبير: إضافة جولة جديدة فقط، أو إعلان الفائز. لا يتنقل بين حقول الجولة؛ التنقل بلمس الحقل.
- 🔹 الاستخدام: newRound()؛ الحقول المتروكة فارغة في الجولة السابقة تُثبَّت صفراً، وزر التراجع يلغي الإضافة.
+ 🔹 الاستخدام: newRound()؛ إن كان في الجولة حقل فارغ لا تُضاف جولة، بل يهتز الحقل الفارغ. وزر التراجع يلغي الإضافة.
  🔹 يستخدمه: الزر الكبير ومفتاح Enter. */
 function newRound(){
   if(g.done)return;
@@ -500,8 +500,10 @@ function newRound(){
     if(at[0]!==l||rest){go(l,0);render()}
     return nudge('#tb .ce.a');
   }
+  const hole=row.indexOf(null);
+  if(hole>=0){const q=`#tb [data-v="${l},${hole}"]`;document.querySelector(q).scrollIntoView({block:'nearest'});return nudge(q)}
   if(!reached()&&!capped()){mark();return addRound()}
-  const hole=row.includes(null);complete();if(hole)nudge('#tb .ce.a');
+  complete();
 }
 /* nudge: هزة خفيفة تلفت النظر إلى عنصر · nudge('#pad .n') */
 function nudge(q){const e=document.querySelector(q);if(!e)return;e.classList.remove('nudge');void e.offsetWidth;e.classList.add('nudge')}
